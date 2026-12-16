@@ -27,6 +27,8 @@ const txt=v=>v==null?'':(typeof v==='string'?v:(Array.isArray(v)?v.map(txt).join
 function sec(parent,title){const s=el('div','sec');s.appendChild(el('h4',null,title));parent.appendChild(s);return s}
 function para(parent,t,cls){t=txt(t);if(!t)return;parent.appendChild(el('p',cls,t))}
 function list(parent,arr){if(!arr||!arr.length)return;const u=el('ul');arr.forEach(x=>u.appendChild(el('li',null,txt(x))));parent.appendChild(u)}
+const LG={direction:'方向',en_first:'英文最早',zh_first:'中文最早',gap_days:'相差',en_players:'英文在做',zh_players:'中文在做',window:'还能撑',checked:'查了哪'},XE={players:'已有几家',official:'官方会不会做',demand:'真实需求',edge:'差异化和获客',sensitive:'敏感点'},TR={tier:'档位',payer:'谁付',payer_type:'付钱方',buys:'买什么',amount:'金额',date:'日期',quote:'原文',url:'链接'};
+function labeled(v,L){if(v==null)return null;if(typeof v!=='object')return txt(v);return Object.keys(v).filter(k=>txt(v[k])).map(k=>(L[k]||k)+'：'+txt(v[k])).join('；')}
 function kv(parent,rows){const d=el('dl','kv');rows.forEach(([k,v,isCode])=>{v=txt(v);if(!v)return;d.appendChild(el('dt',null,k));const dd=el('dd');if(isCode)dd.appendChild(codes(v));else dd.textContent=v;d.appendChild(dd)});if(d.children.length)parent.appendChild(d)}
 function link(parent,label,url){if(!url){if(label)parent.appendChild(document.createTextNode(label));return}const a=el('a',null,label||url);a.href=url;a.target='_blank';a.rel='noopener';parent.appendChild(a)}
 const money=v=>v==null||v===''?null:(typeof v==='number'?'$'+v:String(v));
@@ -64,13 +66,13 @@ function oppCard(o){
  bgSec(b,o);
  if(o.headline&&o.headline!==o.name){const x=sec(b,'原始消息');para(x,o.headline)}
  let x=sec(b,'怎么想到的');
- kv(x,[['为什么是现在',o.why_now],['赚钱原理',o.primitive],['流派',o.school,true],['先手优势在哪',o.edge,true],['站的位置',o.position]]);
+ kv(x,[['热点事件',o.hot_event==null?null:(o.hot_event?'是':'否')+(o.hot_reason?'：'+txt(o.hot_reason):'')],['中英时间差',labeled(o.lang_gap,LG)],['交易痕迹',Array.isArray(o.trace)?o.trace.map(t=>labeled(t,TR)).filter(Boolean).join(' ｜ '):labeled(o.trace,TR)],['名声风险',o.reputation_risk],['为什么是现在',o.why_now],['赚钱原理',o.primitive],['流派',o.school,true],['先手优势在哪',o.edge,true],['站的位置',o.position]]);
  if(o.analogs&&o.analogs.length){x.appendChild(el('p',null,'历史类比：'));o.analogs.forEach(a=>{const bx=el('div','box');if(typeof a==='string'){para(bx,a)}else{bx.appendChild(el('b',null,txt(a.case)));para(bx,a.then?'当时：'+txt(a.then):'');para(bx,a.derived?'长出来的：'+txt(a.derived):'')}x.appendChild(bx)})}
  if(o.direct||(o.steps&&o.steps.length)||o.capital_usd!=null||o.action){
   x=sec(b,'直接玩法（自己下场）');para(x,o.direct);
   if(o.steps&&o.steps.length){x.appendChild(el('p',null,'步骤：'));const ol=el('ol');o.steps.forEach(t=>ol.appendChild(el('li',null,txt(t))));x.appendChild(ol)}
   kv(x,[['要多少本金',money(o.capital_usd)],['花多少时间',o.time_cost],['截止',o.deadline],['最多赚',o.max_reward],['最坏亏',money(o.worst_loss_usd)],['最坏情况',o.worst_case],['违规风险',o.tos_risk],['现在该做',o.action]])}
- if(o.second_layer&&o.second_layer.length){x=sec(b,'二层玩法（卖铲子）');o.second_layer.forEach(l=>{const bx=el('div','box');if(typeof l==='string'){para(bx,l)}else{bx.appendChild(el('b',null,txt(l.idea)));kv(bx,[['怎么做',l.how],['钱从哪来',l.money_from],['适不适合你',l.fit],['受众从哪来',l.reach],['多快能做出',l.speed],['需求证据',l.evidence],['已有竞品',l.competitors],['护城河',l.moat]])}x.appendChild(bx)})}
+ if(o.second_layer&&o.second_layer.length){x=sec(b,'二层玩法（卖铲子）');o.second_layer.forEach(l=>{const bx=el('div','box');if(typeof l==='string'){para(bx,l)}else{bx.appendChild(el('b',null,txt(l.idea)));kv(bx,[['怎么做',l.how],['钱从哪来',l.money_from],['适不适合你',l.fit],['受众从哪来',l.reach],['多快能做出',l.speed],['需求证据',l.evidence],['已有竞品',l.competitors],['护城河',l.moat],['中英时间差',labeled(l.lang_gap,LG)],['X 证据',labeled(l.x_evidence,XE)]])}x.appendChild(bx)})}
  if(o.risks&&o.risks.length){x=sec(b,'风险');list(x,o.risks)}
  if(o.unknowns&&o.unknowns.length){x=sec(b,'还不知道的（缺什么证据）');o.unknowns.forEach(u=>{const bx=el('div','box');if(typeof u==='string'){para(bx,u)}else{bx.appendChild(el('b',null,txt(u.what)));kv(bx,[['去哪查',u.where],['怎么查',u.how]])}x.appendChild(bx)})}
  if(o.missing){x=sec(b,'还缺');para(x,o.missing)}
