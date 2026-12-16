@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#11111b" />
+    <title>Herdr 手机面板 · 登录</title>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/login.css" />
+  </head>
+  <body>
+    <section aria-live="polite">
+      <p id="session-status" role="status">正在恢复已保存的登录…</p>
+      <button id="retry-session" type="button" hidden>重试连接</button>
+    </section>
+    <form id="form" hidden>
+      <h1>Herdr 手机面板</h1>
+      <p class="hint">
+        输入访问令牌。令牌保存在电脑的 <code>herdr-phone-panel/runtime/token.txt</code>，或启动服务时通过
+        <code>PANEL_TOKEN</code> 指定。
+      </p>
+      <p class="hint">本浏览器记住登录约半年；刷新无需重输。退出登录、清除网站数据或使用无痕窗口后需要重新输入。</p>
+      <label for="token">访问令牌</label>
+      <input
+        id="token"
+        name="token"
+        type="password"
+        autocomplete="current-password"
+        autocapitalize="off"
+        spellcheck="false"
+        required
+      />
+      <button id="submit" type="submit" disabled>登录</button>
+      <div class="error" id="error" role="alert"></div>
+    </form>
+    <noscript>需要启用 JavaScript 才能安全登录和使用面板。</noscript>
+    <script src="/login.js"></script>
+  </body>
+</html>

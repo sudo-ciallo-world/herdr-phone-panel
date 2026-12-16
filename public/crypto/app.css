@@ -1,0 +1,100 @@
+/* 8787 /crypto 新版（2026-12-07）：样式照 claude.ai artifact「币圈机会全集」移植。
+   CSP 只允许同源样式：不引外部字体，不写内联 style。 */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#04140d);--fg:light-dark(#0a0a0a,#e8f5ee);--muted:light-dark(#555,#9fb8aa);
+--accent:light-dark(#00a86b,#2fd394);--pink:light-dark(#ffd6e0,#4a2430);--line:light-dark(#0a0a0a,#2b5a44);
+--card:light-dark(#fff,#08211a);--soft:light-dark(#f2fbf6,#0b2a20);--warn:light-dark(#b3261e,#ff8a80);
+--neon:light-dark(#e6f0ff,#14233f);--carbon:light-dark(#fff1d6,#3a2c10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.65 "PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif}
+header.top{border-bottom:3px solid var(--line);padding:20px 20px 0;position:sticky;top:0;background:var(--bg);z-index:5}
+header.top h1{margin:0 0 4px;font-size:26px;font-weight:800;letter-spacing:-.5px}
+header.top h1 span{background:var(--accent);color:#fff;padding:0 8px;margin-right:8px}
+.sub{color:var(--muted);font-size:13px;margin-bottom:10px;padding-right:70px}
+nav#nav{display:flex;gap:0;overflow-x:auto;scrollbar-width:thin}
+nav#nav button{font:inherit;font-weight:600;border:2px solid var(--line);border-bottom:none;background:var(--bg);color:var(--fg);padding:6px 12px;margin-right:-2px;cursor:pointer;white-space:nowrap}
+nav#nav button.on{background:var(--accent);color:#fff}
+main{max-width:1100px;margin:0 auto;padding:18px 20px 80px}
+main.wide{max-width:none}
+.tab{display:none}.tab.on{display:block}
+.intro{border:2px solid var(--line);background:var(--soft);padding:12px 16px;margin-bottom:16px}
+.intro b{color:var(--accent)}
+.intro p{margin:4px 0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;align-items:center}
+.bar input,.bar select,.btn{font:inherit;border:2px solid var(--line);background:var(--bg);color:var(--fg);padding:5px 8px}
+.btn{cursor:pointer}
+.btn:hover{background:var(--soft)}
+.bar input{flex:1;min-width:200px}
+.count{color:var(--muted);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px}
+.stat{border:2px solid var(--line);padding:10px 12px}
+.stat .n{font-size:28px;font-weight:800;line-height:1.1}
+.stat .l{font-size:13px;color:var(--muted)}
+details.card{border:2px solid var(--line);margin-bottom:12px;background:var(--card)}
+details.card>summary{list-style:none;cursor:pointer;padding:10px 14px;display:block}
+details.card>summary::-webkit-details-marker{display:none}
+details.card[open]>summary{border-bottom:2px dashed var(--line)}
+.meta{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;margin-bottom:4px}
+.tag{border:1.5px solid var(--line);padding:0 6px;white-space:nowrap}
+.lv-动手{background:var(--accent);color:#fff;border-color:var(--accent)}
+.lv-想一想{background:var(--pink);color:var(--fg)}
+.lv-盯{background:var(--soft)}
+.src-Neon{background:var(--neon)}
+.src-Carbon{background:var(--carbon)}
+.src-Opus{font-weight:700}
+.ttl{font-weight:700;font-size:16px}
+.one{color:var(--muted);font-size:14px;margin-top:2px}
+.body{padding:6px 14px 14px}
+.sec{margin-top:12px}
+.sec h4{margin:0 0 4px;font-size:13px;letter-spacing:.5px;color:var(--accent)}
+.sec p{margin:2px 0}
+.sec.bg{border:2px solid var(--line);background:var(--soft);padding:8px 12px}
+.small{font-size:13px;color:var(--muted)}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:2px 12px;font-size:14px}
+.kv dt{color:var(--muted)}.kv dd{margin:0}
+.code{border-bottom:1.5px dotted var(--accent);cursor:help}
+.box{border:1.5px solid var(--line);padding:8px 10px;margin:6px 0;background:var(--soft)}
+.box>b{display:block}
+.note{border:1.5px dashed var(--warn);color:var(--warn);padding:4px 10px;font-size:13px;margin-top:8px}
+ul,ol{margin:4px 0;padding-left:20px}
+a{color:var(--accent)}
+.warn{color:var(--warn)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{border:1.5px solid var(--line);padding:5px 7px;vertical-align:top;text-align:left}
+th{background:var(--soft)}
+.tbl{overflow-x:auto;margin:8px 0}
+.md h1{font-size:22px}
+.md h2{font-size:20px;border-bottom:3px solid var(--line);padding-bottom:3px;margin-top:28px}
+.md h3{font-size:17px;margin-top:22px}.md h4{font-size:15px}
+.md blockquote{border-left:4px solid var(--accent);margin:8px 0;padding:2px 12px;background:var(--soft)}
+.md pre{overflow-x:auto;background:var(--soft);border:1.5px solid var(--line);padding:8px 10px;font-size:12.5px}
+.md hr{border:none;border-top:2px dashed var(--line);margin:20px 0}
+.md-src{color:var(--muted);font-size:12px;margin-top:20px}
+code{font-size:12.5px;background:var(--soft);padding:0 3px}
+.day{border-left:5px solid var(--accent);padding:6px 12px;margin-bottom:10px;background:var(--soft);cursor:pointer}
+.day:hover{outline:2px solid var(--line)}
+.day .d{font-weight:700}
+.day .bs{font-size:13.5px;color:var(--muted);margin-top:4px}
+.day .bs b{color:var(--fg)}
+.hidden{display:none!important}
+#theme{position:absolute;right:20px;top:20px;font:inherit;border:2px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer;padding:2px 8px}
+.pipeline{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:10px 0}
+.pipeline div{border:2px solid var(--line);padding:8px 10px}
+.pipeline div b{display:block;color:var(--accent)}
+details.retired{border:2px dashed var(--line);margin-top:24px;padding:8px 14px}
+details.retired>summary{cursor:pointer;font-weight:700}
+details.retired li{margin:3px 0}
+details.retired .why{color:var(--muted)}
+.subnav{display:flex;gap:8px;margin-bottom:12px}
+.subnav .btn.on{background:var(--accent);color:#fff}
+@media (max-width:640px){
+ header.top{padding:12px 12px 0}
+ main{padding:14px 12px 60px}
+ .kv{grid-template-columns:1fr}.kv dt{margin-top:6px}
+ header.top h1{font-size:21px}#theme{top:12px;right:12px}
+ table.stack thead{display:none}
+ table.stack tr{display:block;border:1.5px solid var(--line);margin-bottom:8px}
+ table.stack td{display:block;border:none;border-bottom:1px dashed var(--line)}
+ table.stack td::before{content:attr(data-h);display:block;font-weight:700;color:var(--accent);font-size:12px}
+}

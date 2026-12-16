@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#10141b" />
+    <title>Herdr 手机面板</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <link rel="stylesheet" href="/phone-ui.css" />
+  </head>
+  <body>
+    <!-- THESIS: A phone control deck for the real desktop terminal, not a stack of toolbars.
+    OWN-WORLD: Graphite working field, slate controls, one quiet blue action; ANSI owns terminal colors.
+    STORY: Read the live pane, choose model or Plan, navigate a real menu, then send once.
+    FIRST VIEWPORT: Compact session header and command rail, dominant output, thumb keys and composer,
+    the native terminal statusline in its original colors; settings leave the working field.
+    FORM: Terminal control deck, grounded candidate 3, seed 9bfd21ea; user's desktop-color brief wins.
+    FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance -->
+    <div id="banner" class="banner" hidden role="status"><span id="banner-text">正在重连…</span></div>
+
+    <section id="list-view" class="view">
+      <header class="topbar">
+        <div class="topbar-row">
+          <div class="topbar-title">
+            <h1>Herdr</h1>
+            <span id="summary" class="summary">—</span>
+          </div>
+          <button id="fold-toggle" class="fold-toggle" type="button" aria-pressed="false" title="展开或收起所有子任务" hidden>全部展开</button>
+          <button id="search-toggle" class="icon-btn" type="button" title="搜索" aria-label="搜索" aria-expanded="false" aria-controls="search"><svg viewBox="0 0 24 24" aria-hidden="true"><!-- Lucide search, ISC license --><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+          <button id="new-session" class="icon-btn" type="button" title="新会话" aria-label="新会话"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button id="push-open" class="icon-btn" type="button" title="通知" aria-label="通知"><svg viewBox="0 0 24 24" aria-hidden="true"><!-- Lucide bell, ISC license --><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg></button>
+          <button id="list-options-open" class="icon-btn" type="button" title="列表选项" aria-label="列表选项" aria-haspopup="dialog" aria-controls="list-options"><svg viewBox="0 0 24 24" aria-hidden="true"><!-- Lucide sliders-horizontal, ISC license --><path d="M3 6h9m4 0h5M3 12h3m4 0h11M3 18h11m4 0h3"/><circle cx="14" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></svg></button>
+        </div>
+        <input
+          id="search"
+          class="search"
+          type="search"
+          placeholder="搜索标题、工作区或 Agent"
+          autocomplete="off"
+          enterkeyhint="search"
+          hidden
+        />
+        <div id="chips" class="chips" role="tablist" aria-label="工作区"></div>
+      </header>
+      <main id="cards" class="cards"></main>
+      <div id="card-order-feedback" class="card-order-feedback" role="status" hidden>
+        <span id="card-order-message"></span>
+        <button id="card-order-refresh" type="button" hidden>刷新顺序</button>
+      </div>
+      <div id="card-action-feedback" class="card-order-feedback" role="status" hidden>
+        <span id="card-action-message"></span>
+        <button id="card-action-refresh" type="button" hidden>刷新核对</button>
+      </div>
+      <p id="empty" class="empty" hidden>没有匹配的 agent</p>
+    </section>
+
+    <section id="pane-view" class="view pane-view" hidden>
+      <header class="pane-header">
+        <span id="pane-dot" class="dot"></span>
+        <div class="pane-titles">
+          <div id="pane-title" class="pane-title">—</div>
+          <div id="pane-sub" class="pane-sub">—</div>
+        </div>
+        <span id="pane-status" class="status">—</span>
+      </header>
+
+      <div id="pane-wake" class="wake-bar" hidden><button id="pane-wake-button" type="button">唤醒</button><span id="pane-wake-status" role="status"></span></div>
+      <div class="pane-actions" role="group" aria-label="视口与 agent 操作">
+        <button id="back" class="icon-btn pane-back" type="button" aria-label="返回列表"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+        <button id="open-model" type="button">模型 <span class="key-label">/model</span></button>
+        <button id="open-plan" type="button" aria-pressed="false" title="用 /plan 进入实际计划模式">Plan <span class="key-label">/plan</span></button>
+        <button id="output-mode" type="button">当前视口</button>
+        <div id="selection-tools" class="selection-tools" role="group" aria-label="选中文字" hidden>
+          <span id="selection-status" role="status">已选文字</span>
+          <button id="selection-copy" type="button" title="复制选中文字" aria-label="复制选中文字"><svg viewBox="0 0 24 24" aria-hidden="true"><!-- Lucide copy, ISC license --><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span>复制</span></button>
+          <button id="selection-dismiss" class="icon-btn" type="button" title="取消选择" aria-label="取消选择"><svg viewBox="0 0 24 24" aria-hidden="true"><!-- Lucide x, ISC license --><path d="m18 6-12 12M6 6l12 12"/></svg></button>
+        </div>
+      </div>
+      <p id="terminal-context" class="terminal-context" role="status">等待当前视口</p>
+      <div class="terminal-surface">
+        <div id="term-wrap" class="term-wrap">
+          <pre id="term" class="term">正在加载输出…</pre>
+        </div>
+        <button id="terminal-latest" class="terminal-latest" data-terminal-action="latest" type="button" hidden>回到最新</button>
+      </div>
+      <p id="term-note" class="term-note" hidden role="status"></p>
+      <button id="resolve-unknown" class="terminal-recovery" type="button" hidden>已核对画面，恢复操作</button>
+      <section id="draft-resolution" class="draft-resolution" hidden aria-labelledby="draft-title">
+        <h2 id="draft-title">电脑终端有未提交草稿</h2>
+        <p>按当前输入区保留草稿，可在“更多”中取回。只存在本页，刷新会丢失。确认后清空终端输入区，不发送原文字。</p>
+        <details><summary>查看要保留的草稿</summary><pre id="draft-preview"></pre></details>
+        <div class="draft-actions">
+          <button id="draft-cancel" type="button">取消，保留原样</button>
+          <button id="draft-confirm" class="primary" type="button">保留草稿并切换</button>
+        </div>
+      </section>
+        <div class="menu-heading terminal-toolbar" role="group" aria-label="常用操作">
+          <span id="menu-hint" class="sr-only">终端导航</span>
+          <button id="attach-image" type="button" title="上传图片到当前 Agent" aria-label="上传图片到当前 Agent">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><!-- Lucide image, ISC license --><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg><span>图片</span>
+          </button>
+          <button id="quick-model" type="button" title="切换模型（Alt+P，不清空输入框）" aria-label="切换模型 Alt+P" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><!-- Lucide arrow-left-right --><path d="M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4"/></svg><span>模型</span></button>
+          <button id="commands-open" type="button" title="浏览命令" aria-label="浏览命令"><svg viewBox="0 0 24 24" aria-hidden="true"><!-- Lucide slash --><path d="M22 2 2 22"/></svg><span>命令</span></button>
+          <button id="previous-answer" type="button" title="上一条回答" aria-label="上一条回答" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><!-- Lucide arrow-up-to-line --><path d="M5 3h14m-7 18V7m-5 5 5-5 5 5"/></svg><span>上条回答</span></button>
+          <button id="question-shortcut" type="button" title="打开提问" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><!-- Lucide message-circle-question-mark --><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></svg><span>提问</span></button>
+          <button id="keyboard-toggle" type="button" aria-expanded="false" aria-controls="virtual-keyboard" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><!-- Lucide keyboard --><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M8 16h8"/></svg><span>键盘</span></button>
+          <button id="menu-done" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="terminal-settings">更多</button>
+        </div>
+      <div id="menu-controls" class="menu-controls" role="group" aria-label="终端导航按键">
+        <div id="omp-menu-state" class="omp-menu-state" hidden aria-live="polite">
+          <div id="omp-menu-selection"></div>
+          <div id="omp-menu-footer"></div>
+        </div>
+        <form id="menu-search-form" class="menu-search" hidden>
+          <input id="menu-search-input" type="search" maxlength="120" placeholder="搜索模型或供应商" aria-label="菜单搜索" autocomplete="off" autocapitalize="off" spellcheck="false" />
+          <button id="menu-search-send" type="submit">搜索</button>
+        </form>
+        <div id="menu-directions" class="menu-directions" hidden>
+          <button id="menu-left" type="button" aria-label="终端向左" title="向左"><span aria-hidden="true">←</span></button>
+          <span id="menu-effort" class="menu-effort" role="status" hidden></span>
+          <button id="menu-right" type="button" aria-label="终端向右" title="向右"><span aria-hidden="true">→</span></button>
+          <button id="menu-tab" type="button" title="切换菜单焦点">Tab</button>
+          <button id="menu-backspace" type="button" title="删除搜索字符">⌫</button>
+        </div>
+        <div class="menu-primary">
+          <button id="menu-up" type="button" aria-label="终端上一项"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg><span>上选</span></button>
+          <button id="menu-down" type="button" aria-label="终端下一项"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 10 6 6 6-6"/></svg><span>下选</span></button>
+          <button id="menu-select" type="button" aria-label="终端 Enter 确定"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v9H5m4-4-4 4 4 4"/></svg><span>确定</span><kbd>Enter</kbd></button>
+          <button id="menu-cancel" type="button" aria-label="终端 Esc 返回"><span>返回</span><kbd>Esc</kbd></button>
+        </div>
+        <label id="menu-session" class="setting-row" hidden><span>仅当前会话</span><input id="menu-session-only" type="checkbox" /></label>
+        <div id="menu-digits" class="menu-digits" role="group" aria-label="数字直选" hidden></div>
+      </div>
+      <div id="virtual-keyboard" class="virtual-keyboard" role="group" aria-label="终端键盘" hidden></div>
+      <form id="menu-text-form" class="menu-text-form" hidden>
+        <input id="menu-text" type="text" aria-label="终端菜单文字" placeholder="菜单搜索或文字…" autocomplete="off" autocapitalize="off" spellcheck="false" />
+        <button type="submit" title="只输入文字，不按 Enter">输入</button>
+      </form>
+
+      <div id="slash-palette" class="palette" hidden>
+        <div class="palette-head">
+          <span id="slash-title">命令</span>
+          <button id="slash-scan" class="link-btn" type="button">读取当前命令</button>
+          <button id="palette-close" class="icon-btn" type="button" title="关闭命令面板" aria-label="关闭命令面板"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+        </div>
+        <div id="slash-list" class="palette-list"></div>
+      </div>
+
+      <form id="question-composer" class="composer" hidden>
+        <textarea id="question-input" rows="1" placeholder="输入这条提问的回答…" aria-label="提问回答" spellcheck="false"></textarea>
+        <button id="question-send" type="submit">回答</button>
+      </form>
+      <form id="composer" class="composer">
+        <textarea
+          id="input"
+          rows="1"
+          placeholder="发给本机终端…"
+          autocomplete="off"
+          autocapitalize="sentences"
+          spellcheck="false"
+          aria-label="本地草稿，回车换行"
+        ></textarea>
+        <button id="send" type="submit">发送</button>
+        <button id="queue-send" type="button" hidden>排队</button>
+        <button id="commit-staged" type="button" hidden>提交已输入</button>
+      </form>
+
+      <dialog id="terminal-settings" class="terminal-settings" aria-labelledby="tools-title">
+        <header class="tools-header"><h2 id="tools-title">更多</h2><button id="tools-close" class="icon-btn" type="button" aria-label="关闭更多"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+        <div class="tools-body">
+          <section class="tool-section" aria-labelledby="tools-session-title">
+            <h3 id="tools-session-title">会话</h3>
+            <div class="tool-actions">
+              <button id="new-session-more" type="button">新会话／目录</button>
+              <button type="button" data-quick-command="/new">新对话 /new</button>
+              <button type="button" data-quick-command="/resume">恢复会话 /resume</button>
+              <button type="button" data-quick-command="/compact">压缩 /compact</button>
+              <button type="button" data-quick-command="/status">状态 /status</button>
+              <button type="button" data-quick-command="/help">帮助 /help</button>
+            </div>
+          </section>
+          <section class="tool-section" aria-labelledby="tools-message-title">
+            <h3 id="tools-message-title">消息</h3>
+            <div class="tool-actions">
+              <button id="steer-send" type="button" hidden>立即追加（Steer）</button>
+              <button id="queue-more" type="button" hidden>加入队列 Queue</button>
+              <button id="open-question" type="button" hidden>打开提问</button>
+              <button id="question-next" type="button" hidden>下一条提问</button>
+              <button id="question-back" type="button" hidden>上一条／返回输入</button>
+              <button id="hist-prev" type="button" aria-label="历史上一条" title="历史上一条">历史上一条</button>
+              <button id="hist-next" type="button" aria-label="历史下一条" title="历史下一条">历史下一条</button>
+            </div>
+          </section>
+          <section class="tool-section" aria-labelledby="tools-terminal-title">
+            <h3 id="tools-terminal-title">终端</h3>
+            <div class="tool-actions">
+              <button id="copy-output" type="button">复制／查找输出</button>
+              <button id="viewport-refresh" type="button">刷新当前视口</button>
+              <button id="terminal-page-up" type="button" title="查看更早的运行记录">上一页记录</button>
+              <button id="terminal-page-down" type="button" title="查看较新的运行记录">下一页记录</button>
+              <button id="stage" type="button" title="只输入到终端，不按提交键">只输入，不提交</button>
+              <button id="restore-draft" type="button" hidden>取回保留的草稿</button>
+            </div>
+            <details class="terminal-key-details">
+              <summary>终端按键与直接输入</summary>
+            <div id="menu-extra" class="menu-extra" role="group" aria-label="更多终端按键">
+              <button type="button" data-terminal-key="left" aria-label="终端向左"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+              <button type="button" data-terminal-key="right" aria-label="终端向右"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
+              <button type="button" data-terminal-key="tab">Tab</button>
+              <button type="button" data-terminal-key="space">Space</button>
+              <button type="button" data-terminal-key="backspace">删除</button>
+              <button type="button" data-edit-key="home">Home</button>
+              <button type="button" data-edit-key="end">End</button>
+              <button type="button" data-edit-key="delete">Delete</button>
+              <button id="menu-chat" type="button">切回输入</button>
+            </div>
+            <form id="custom-key-form" class="custom-key-form">
+              <fieldset class="key-modifiers"><legend>组合键</legend>
+                <label><input type="checkbox" value="ctrl" />Ctrl</label>
+                <label><input type="checkbox" value="alt" />Alt</label>
+                <label><input type="checkbox" value="shift" />Shift</label>
+              </fieldset>
+              <div class="inline-field">
+                <select id="custom-key" aria-label="按键"></select>
+                <button id="custom-key-send" type="submit">发送按键</button>
+              </div>
+            </form>
+            <form id="terminal-type-form" class="inline-field">
+              <input id="terminal-type" aria-label="直接输入终端" placeholder="直接输入终端…" autocomplete="off" autocapitalize="off" spellcheck="false" />
+              <button type="submit" title="只输入文字，不按 Enter">只输入</button>
+            </form>
+            </details>
+            <div class="keys" id="keys" role="group" aria-label="快捷键">
+              <button id="keys-help" type="button">全部终端按键</button>
+              <button id="more-lines" type="button">更多历史</button>
+            </div>
+          </section>
+          <section class="tool-section" aria-labelledby="tools-settings-title">
+            <h3 id="tools-settings-title">设置</h3>
+            <div class="setting-row">
+              <label for="font-size">终端字号</label>
+              <select id="font-size" aria-label="终端字号">
+                <option value="10">10 px</option><option value="12" selected>12 px</option>
+                <option value="14">14 px</option><option value="16">16 px</option>
+              </select>
+            </div>
+            <label class="setting-row"><span>自动跟随输出</span><input id="follow-output" type="checkbox" checked /></label>
+            <label class="setting-row"><span>长行自动换行</span><input id="wrap-output" type="checkbox" /></label>
+          </section>
+        </div>
+      </dialog>
+      <input id="image-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden />
+    </section>
+
+    <dialog id="commands-dialog" class="terminal-settings" aria-labelledby="commands-title">
+      <header class="tools-header"><h2 id="commands-title">命令</h2><button id="commands-close" class="icon-btn" type="button" aria-label="关闭命令"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+      <div class="tools-body">
+        <input id="commands-filter" class="search" type="search" placeholder="搜索命令或功能" aria-label="搜索命令或功能" autocomplete="off" />
+        <p id="commands-note" role="status" hidden></p>
+        <div id="commands-list" class="command-list"></div>
+      </div>
+    </dialog>
+    <dialog id="list-options" class="terminal-settings" aria-labelledby="list-options-title">
+      <header class="tools-header"><h2 id="list-options-title">列表选项</h2><button id="list-options-close" class="icon-btn" type="button" aria-label="关闭列表选项"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+      <div class="tools-body">
+        <section class="tool-section" aria-labelledby="list-view-title">
+          <h3 id="list-view-title">显示</h3>
+          <label class="setting-row"><span>显示普通终端（没有 Agent 的）</span><input id="show-shells" type="checkbox" /></label>
+          <div class="tool-actions">
+            <button id="sort-toggle" type="button">顺序：跟电脑一致</button>
+            <button id="order-open" type="button">手动调整顺序</button>
+          </div>
+        </section>
+        <section class="tool-section" aria-labelledby="list-link-title">
+          <h3 id="list-link-title">连接</h3>
+          <div id="sources" class="sources" role="status" aria-label="连接状态"></div>
+          <p id="updated" class="updated"></p>
+          <div class="tool-actions">
+            <button id="refresh" type="button">立即刷新</button>
+            <button id="logout" type="button">退出登录</button>
+          </div>
+        </section>
+      </div>
+    </dialog>
+    <dialog id="agent-order" class="terminal-settings" aria-labelledby="order-title">
+      <header class="tools-header"><h2 id="order-title">Agent 顺序</h2><button id="order-close" type="button">完成</button></header>
+      <div class="tools-body">
+        <p id="order-status" role="status"></p>
+        <button id="order-refresh" type="button">刷新顺序</button>
+        <div id="order-list"></div>
+      </div>
+    </dialog>
+
+    <dialog id="new-session-dialog" class="terminal-settings" aria-labelledby="new-session-title">
+      <header class="tools-header"><h2 id="new-session-title">新会话</h2><button id="new-session-close" class="icon-btn" type="button" aria-label="关闭新会话"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+      <form id="new-session-form" class="tools-body session-form">
+        <label>机器<select id="new-machine"></select></label>
+        <label>工作区<select id="new-workspace"></select></label>
+        <label>工作目录<input id="new-cwd" list="new-directories" required autocomplete="off" spellcheck="false" enterkeyhint="next" /></label>
+        <datalist id="new-directories"></datalist>
+        <label>Agent<select id="new-harness"><option value="codex">Codex</option><option value="omp">OMP</option><option value="claude">Claude</option><option value="agy">agy (Antigravity CLI)</option><option value="terminal">终端</option></select></label>
+        <label>名称（可选）<input id="new-label" maxlength="80" enterkeyhint="go" /></label>
+      </form>
+      <div class="session-footer">
+        <p id="new-session-status" role="status"></p>
+        <button id="new-session-submit" type="submit" form="new-session-form">创建会话</button>
+        <button id="new-session-result" type="button" hidden>打开已创建的终端</button>
+        <button id="new-session-again" type="button" hidden>新建另一会话</button>
+      </div>
+    </dialog>
+    <dialog id="copy-dialog" class="terminal-settings" aria-labelledby="copy-title">
+      <header class="tools-header"><h2 id="copy-title">复制／查找输出</h2><button id="copy-close" type="button">关闭</button></header>
+      <div class="tools-body">
+        <div class="output-find">
+          <input id="copy-search" type="search" aria-label="查找当前输出" placeholder="查找当前输出" />
+          <button id="copy-prev" class="icon-btn" type="button" title="上一个匹配" aria-label="上一个匹配"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg></button>
+          <button id="copy-next" class="icon-btn" type="button" title="下一个匹配" aria-label="下一个匹配"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <span id="copy-matches" role="status"></span>
+        </div>
+        <textarea id="copy-text" readonly spellcheck="false" aria-label="可选择的终端输出"></textarea>
+        <div class="tool-actions"><button id="copy-select" type="button">全选</button><button id="copy-selected" type="button">复制</button></div>
+        <p id="copy-status" role="status"></p>
+      </div>
+    </dialog>
+    <dialog id="push-settings" class="terminal-settings" aria-labelledby="push-title">
+      <header class="tools-header"><h2 id="push-title">通知</h2><button id="push-close" class="icon-btn" type="button" aria-label="关闭通知设置">×</button></header>
+      <div class="tools-body">
+        <label class="setting-row"><span>系统推送</span><input id="push-enabled" type="checkbox" disabled /></label>
+        <p id="push-status" role="status">正在读取…</p>
+        <a id="push-address" hidden></a>
+        <button id="push-test" type="button" disabled>发送测试通知</button>
+      </div>
+    </dialog>
+
+    <dialog id="agent-action-dialog" class="agent-action-dialog" aria-labelledby="agent-action-title" aria-describedby="agent-action-description">
+      <h2 id="agent-action-title"></h2>
+      <p id="agent-action-description"></p>
+      <div class="agent-action-buttons">
+        <button id="agent-action-cancel" type="button" autofocus>取消</button>
+        <button id="agent-action-confirm" type="button">确认</button>
+      </div>
+    </dialog>
+    <template id="card-template">
+      <div class="card">
+        <div class="card-face">
+          <button class="card-open" type="button">
+            <span class="card-main"></span>
+            <span class="status"></span>
+          </button>
+        </div>
+      </div>
+    </template>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

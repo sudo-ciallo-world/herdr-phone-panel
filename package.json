@@ -1,0 +1,30 @@
+{
+  "name": "herdr-phone-panel",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Mobile-first read/write panel for Herdr, driving the Windows named-pipe socket API from a phone browser over Tailscale or an SSH tunnel.",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "dev": "node --watch src/server.mjs",
+    "build:native": "node scripts/build-native-submit.mjs",
+    "panel": "node scripts/panel-service.mjs",
+    "vendor:sortable": "node scripts/vendor-sortable.mjs",
+    "vendor:markdown": "node scripts/vendor-markdown.mjs",
+    "test": "node --test \"test/*.test.mjs\"",
+    "test:deep": "node scripts/run-deep-tests.mjs",
+    "probe:browser": "node probe/browser-check.mjs",
+    "probe:send": "node probe/browser-send-check.mjs",
+    "probe:reconnect": "node probe/reconnect-check.mjs",
+    "probe:snapshot": "node probe/snapshot.cjs"
+  },
+  "dependencies": {
+    "dompurify": "3.4.17",
+    "marked": "18.1.3",
+    "sortablejs": "1.15.6",
+    "web-push": "3.6.7"
+  }
+}

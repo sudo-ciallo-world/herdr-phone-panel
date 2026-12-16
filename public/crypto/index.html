@@ -1,0 +1,963 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>币圈机会全集</title>
+<link rel="icon" href="./favicon.svg">
+<link rel="stylesheet" href="./app.css?v=202612150927">
+<link rel="stylesheet" href="./timeline.css?v=202612150927">
+</head>
+<body data-v="202612150927">
+<header class="top">
+<button id="theme" type="button">深/浅</button>
+<h1><span>币圈</span>机会全集</h1>
+<div class="sub" id="sub">加载中…</div>
+<nav id="nav">
+<button data-t="opps" class="on">每日机会</button>
+<button data-t="live">二层现场</button>
+<button data-t="days">每天小结</button>
+<button data-t="mechs">机制观察</button>
+<button data-t="method">怎么想到的</button>
+<button data-t="filter">判断口径</button>
+<button data-t="schools">玩法流派表</button>
+<button data-t="plays">历史玩法拆解</button>
+<button data-t="patterns">二层模式</button>
+<button data-t="cases">341 个历史案例</button>
+<button data-t="timeline">时间线</button>
+<button data-t="sources">信源</button>
+</nav>
+</header>
+<main>
+
+<section class="tab on" id="t-opps">
+<div class="intro"><p>每日监测每天 08:30 跑一次：先抓快讯、官方公告和 X 上的求助帖，再让判断员按「玩法地图」想 <b>直接玩法</b>（自己下场）和 <b>二层玩法</b>（给下场的人卖铲子、做工具和信息）。</p>
+<p>卡片有三个来源：<b>Opus 判断员</b>按「判断口径」筛过；<b>agy Neon</b>、<b>agy Carbon</b> 从 12-06 起每天并行头脑风暴，不经过滤，想得更多但数字可能有错。级别：<b>动手</b>=值得现在试；<b>想一想</b>=要你拍板；<b>盯</b>=条件还没到，记下等信号。</p></div>
+<div class="stats" id="stats"></div>
+<div class="bar">
+<input id="q1" placeholder="搜名字、平台、玩法、原理…">
+<select id="sr"><option value="">全部来源</option><option value="Opus">Opus 判断员</option><option value="agy">agy 两路</option><option value="Neon">agy Neon</option><option value="Carbon">agy Carbon</option></select>
+<select id="lv"><option value="">全部级别</option><option>动手</option><option>想一想</option><option>盯</option></select>
+<select id="ty"><option value="">全部类型</option></select>
+<select id="dt"><option value="">全部日期</option></select>
+<button id="openall" class="btn" type="button">全部展开</button>
+<span class="count" id="c1"></span>
+</div>
+<div id="oppList"></div>
+<p id="none1" class="count hidden">这个筛选条件下没有卡。很多天 Opus 一张卡都不出——那天的新闻里没有符合口径的事。</p>
+<details class="retired hidden" id="retired"><summary></summary>
+<p class="count">依据：12-06 起线性本金类（费率、价差、息差、交易赛排名、理财持仓）只进机制观察；11-13 纯规则教程不算机会；11-17 抽奖彩票中位数是零；没有具体能站位置的不列。想捡回哪张，删掉 monitor/hub/retired.json 里对应一行再重建。</p>
+</details>
+</section>
+
+<section class="tab" id="t-days">
+<div class="intro">每天判断员写的一句话总结，下面是两路 agy 头脑风暴的总结。<b>点某一天</b>直接看那天的全部卡片。Opus 很多天是「没有能动手的」——这本身就是结论。</div>
+<div id="dayList"></div>
+</section>
+
+<section class="tab" id="t-mechs">
+<div class="intro">判断员除了出机会卡，还要把当天看到的<b>「市场里有人在赚钱的机制」</b>都记下来，哪怕自己做不了：什么事触发、钱从谁口袋来、要什么条件、看到什么信号该动、什么时候失效、能站哪个位置。费率、价差、交易赛这类线性本金玩法按口径只放这里，不出卡。</div>
+<div class="bar">
+<input id="q2" placeholder="搜机制、平台、原语…">
+<select id="sr2"><option value="">全部来源</option><option value="Opus">Opus 判断员</option><option value="agy">agy 两路</option><option value="Neon">agy Neon</option><option value="Carbon">agy Carbon</option></select>
+<select id="nv"><option value="">全部新旧</option></select>
+<select id="pr"><option value="">全部原语</option></select>
+<span class="count" id="c2"></span>
+</div>
+<div id="mechList"></div>
+</section>
+
+<section class="tab md" id="t-method">
+<div class="intro">判断员不是凭感觉想玩法，而是拿一张「玩法地图」去套新闻：<b>先认出是哪种触发事件 → 对应哪种赚钱原理（原语）→ 历史上同原理有哪些流派 → 自己能站哪个位置 → 最后才用「判断口径」过滤</b>。下面是这张地图的正文（流派表单独放在「玩法流派表」）。</div>
+<h2>流水线：一条新闻怎么变成一张机会卡</h2>
+<div class="pipeline">
+<div><b>① 采集</b>快讯频道、交易所公告、X（含用户求助帖）、Telegram 每天抓新消息</div>
+<div><b>② 摘录</b>代码抓原文，Terra 模型摘出数字和规则；引文和数字由代码核对</div>
+<div><b>③ 套地图</b>按触发器认事件，找原语和流派（如「补1」）</div>
+<div><b>④ 找类比</b>查同流派历史案例：当时谁赚了、长出了什么二层</div>
+<div><b>⑤ 算账过滤</b>按「判断口径」：非对称、至少翻 2–3 倍、窗口够长、线性本金类不出卡</div>
+<div><b>⑥ 出卡</b>动手 / 想一想 / 盯，写明还缺什么证据、什么时候再查；agy 两路并行头脑风暴</div>
+</div>
+<div id="mapHtml"></div>
+</section>
+
+<section class="tab md" id="t-filter">
+<div class="intro">判断员出卡前最后一步用的个人过滤口径（正本 <code>monitor/PERSONAL-FILTER.md</code>，随你的反馈更新）。卡片被撤、被降级，依据都在这里。</div>
+<div id="filterHtml"></div>
+</section>
+
+<section class="tab md" id="t-schools">
+<div class="intro">卡片上的代码（如「补1」「息8」）就是这里的流派编号，鼠标停在卡片编号上也能看到简称。每个原语下面列出历史上出现过的流派、钱从哪来、什么时候失效。</div>
+<div class="bar"><input id="q3" placeholder="在流派表里搜…"><span class="count" id="c3"></span></div>
+<div id="schoolsHtml"></div>
+</section>
+
+<section class="tab md" id="t-plays">
+<div class="intro">四个历史大事件（FCoin 交易即挖矿、BTT/币安 Launchpad、STEPN 跑步挖矿、币安 Alpha）里，每类人具体怎么做、底层逻辑是什么。判断员找「类比」时最常翻的材料。</div>
+<div class="bar"><input id="q4" placeholder="在玩法拆解里搜…"><span class="count" id="c4"></span></div>
+<div id="playsHtml"></div>
+</section>
+
+<section class="tab md" id="t-live">
+<div class="intro">只放二层和不靠平台官方活动的生意：给刷分的人、工作室、积分持有人做撮合、担保、数据看板、号和名额。别人直接晒的一层玩法已经拥挤，只当背景。不按地区能不能用排序。每条写了需求证据（带日期和原帖）、已有竞争者、你能站的位置、30 美元内的验证办法。</div>
+<div class="bar"><input id="q7" placeholder="在二层现场里搜（按行筛选）…"><span class="count" id="c7"></span></div>
+<div id="liveHtml"></div>
+</section>
+
+<section class="tab md" id="t-patterns">
+<div class="intro">二层按「吃一层的哪个变量」分成 12 类（A–L），币圈和别的领域并排放：每类写底层逻辑、共同因果链、什么时候起、护城河、开始和结束信号、需求证据去哪找。后面是找二层的 6 步路径、5 条跨领域规律，以及给历史案例补上的漏掉的二层（标了证 / 记 / 推）。判断员每天做二层推演时读。</div>
+<div class="bar"><input id="q6" placeholder="在二层模式里搜（按行筛选）…"><span class="count" id="c6"></span></div>
+<div id="patternsHtml"></div>
+</section>
+
+<section class="tab md" id="t-cases">
+<div class="intro">341 个历史玩法案例（#250 以后是币圈以外的领域，名称前带【】）：每个写了原语流派、触发、钱从哪来、窗口多长、长出的二层、怎么结束、事前信号。判断员用它校准「这次能不能翻倍、窗口有多久」。</div>
+<div class="bar"><input id="q5" placeholder="在案例里搜（按行筛选）…"><span class="count" id="c5"></span></div>
+<div id="casesHtml"></div>
+</section>
+
+<section class="tab" id="t-timeline">
+<div class="intro">两张时间线图：<b>玩法图谱</b>看 2019–2026 各类玩法什么时候冒出、什么时候最热；<b>时间差档案</b>看一个玩法从最早出现到火起来、中文圈跟上各隔了多久。</div>
+<div class="subnav"><button class="btn on" type="button" data-s="sec-plays">玩法图谱 2019–2026</button><button class="btn" type="button" data-s="sec-timing">时间差档案</button></div>
+<div id="sec-plays" class="tl">
+<div class="wrap">
+
+<header>
+  <span class="eyebrow">Crypto meta history · 截至 2026-11-10</span>
+  <h1>币圈玩法图谱 2019–2026</h1>
+  <p class="prose">30 个玩法从哪冒出来、什么时候能参与、什么时候到顶，以及谁能连续抓住这些窗口。<b>峰值就当作"快不赚钱了"的那一天</b>。最后一部分是照着这些数据定的监测规则。数据来自 Codex 五轮回溯（原始公告、仓库、链上费用、X 原帖），Opus 核对后整理。</p>
+  <div class="status">
+    <span>玩法 <b class="mono">30</b></span>
+    <span>找到峰值的 <b class="mono">26</b></span>
+    <span>中英先后配对 <b class="mono">12</b> 组</span>
+    <span>两次以上抓住窗口的人 <b class="mono">19</b></span>
+  </div>
+</header>
+
+<section>
+  <div class="keys">
+    <div class="key"><span class="n">约 3 个月</span><p>从"普通人能参与"到峰值的近期中位数（2025–26 年 92–127 天）。快的当天到几周：Zora 内容币 0–1 天、Runes 6 天、friend.tech 10 天、Virtuals Genesis 21 天。</p></div>
+    <div class="key"><span class="n">400 → 132 天</span><p>起源材料到峰值的中位数，2019–21 年对比 2025–26 年（一手量能口径）。比 DeFi Summer 时代短了约 9 个月。</p></div>
+    <div class="key"><span class="n">2022 后不再缩</span><p>2022 年以后各年中位都在 2–6 个月之间来回摆，没有逐年越来越短。规则按"约 3 个月、快的几天"定，不按"越来越短"往下外推。</p></div>
+    <div class="key"><span class="n">中 5 · 英 7</span><p>散户第一波高互动谁先。连比特币生态内部都是中文先 2 组、英文先 1 组，所以两种语言都得盯。</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="head">
+    <h2>时间线</h2>
+    <p><span class="mono">○</span> 起源材料，浅色段是潜伏期，深色段是"能参与/爆发"到峰值，<span class="mono">┃</span> 是峰值，也就是该停手的时间点。只知道峰值月份的画成一个月宽的括号。名字后带 <span class="mono">★</span> 的是近两年的新玩法。悬停看日期和数据来源。</p>
+  </div>
+  <div class="chartbox"><svg id="gantt" role="img" aria-label="29 个币圈玩法的起源、可参与和峰值时间线"></svg></div>
+  <div class="legend" id="legend"></div>
+  <p class="note">NFT PFP 缺完整成交表，没画。峰值未知的 4 个：NFT PFP、YAM（2020 首版没数据）、ERC-8183（只有模板和测试网）、Uniswap CCA（Dune 数据不连续）。峰值用的是一手量能（费用、成交、活跃），拿不到才用锚定币成交额，悬停里写着用的是哪种。</p>
+</section>
+
+<section>
+  <div class="head">
+    <h2>窗口变短了吗</h2>
+    <p>按起源年份分四组。圆点是"起源到峰值"，方块是"能参与到峰值"，竖线是这一组的中位数。有区间的（只知道月份）画成短横条。</p>
+  </div>
+  <div class="chartbox"><svg id="dots" role="img" aria-label="按起源年份分组的起源到峰值、可参与到峰值天数"></svg></div>
+  <div class="legend">
+    <span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="var(--muted)" stroke-width="2"/></svg>起源 → 峰值</span>
+    <span><svg width="14" height="14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" rx="1.5" fill="var(--muted)"/></svg>能参与 → 峰值</span>
+    <span>名字后 <span class="mono">⚓</span> = 用锚定币数据代替一手量能</span>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>起源年份</th><th>起源→峰值 中位（一手）</th><th>能参与→峰值 中位（一手）</th><th>含锚定币版 起源→峰值</th><th>样本</th></tr></thead>
+    <tbody>
+      <tr><td>2019–21</td><td class="num">400 天</td><td class="num">359–379 天</td><td class="num">498 天</td><td>流动性挖矿、P2E、M2E（+DePIN）</td></tr>
+      <tr><td>2022–23</td><td class="num">134 天</td><td class="num">56–71 天</td><td class="num">191–202 天</td><td>Ordinals、friend.tech、积分空投、再质押等 5–8 个</td></tr>
+      <tr><td>2024</td><td class="num">162–177 天</td><td class="num">261 天（n=1）</td><td class="num">63–93 天</td><td>AI Agent、four.meme（+ERC-404）</td></tr>
+      <tr><td>2025–26</td><td class="num">132 天</td><td class="num">92 天</td><td class="num">167 天</td><td>Zora、Alpha 积分、HIP-3、pump 分成等 4–7 个</td></tr>
+    </tbody>
+  </table></div>
+  <p class="callout">结论：<b>2021 年以前慢得多，2022 年以后没有继续变短。</b>每组只有 1–8 个样本，Codex 的正式判定是"不足以证明近两年还在持续变短"。"含锚定币版"在 2024→近两年的方向和一手版相反，也说明这个趋势不稳。所以规则里不写"越来越短"，写"能参与后约 3 个月到顶，社交、内容、仿制类几天到三周"。</p>
+</section>
+
+<section>
+  <div class="head">
+    <h2>近两年冒出来的新玩法</h2>
+    <p>2025–26 年的 9 个新玩法有一个共同点：大部分不是"发明一种新资产"，而是<b>平台把自己的手续费、准入资格或分配规则改了</b>。这意味着源头几乎都在官方文档、FAQ 和代码仓库里，盯得到。</p>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>玩法</th><th>改了什么</th><th>能参与→峰值</th><th>源头去哪看</th></tr></thead>
+    <tbody>
+      <tr class="grp"><td colspan="4">分平台的手续费</td></tr>
+      <tr><td>Zora 内容直接发币</td><td>每条内容自动成为一个币，创作者分交易费</td><td class="num">0–1 天</td><td>Zora coins 仓库、官方公告</td></tr>
+      <tr><td>pump 创作者分成</td><td>发币人按交易量持续拿分成</td><td class="num">92 天</td><td>pump-public-docs、IDL 改动</td></tr>
+      <tr><td>pump 返现币</td><td>发币时可选把费用返给交易者/持有人</td><td class="num">186 天 ⚓</td><td>pump-public-docs</td></tr>
+      <tr><td>HIP-3 无许可永续</td><td>质押 HYPE 就能部署永续市场，部署者收费</td><td class="num">161 天</td><td>Hyperliquid SDK / HIP 文档</td></tr>
+      <tr class="grp"><td colspan="4">积分和准入资格</td></tr>
+      <tr><td>Binance Alpha 积分</td><td>交易刷积分换空投和 TGE 资格，领一次扣积分</td><td class="num">峰值距起源 167 天</td><td>Binance Alpha FAQ、公告</td></tr>
+      <tr><td>Virtuals Genesis</td><td>按贡献积分分配新 Agent 代币额度</td><td class="num">21 天 ⚓</td><td>Virtuals 月报、Substack</td></tr>
+      <tr class="grp"><td colspan="4">支付、发行和结算</td></tr>
+      <tr><td>x402 按请求付费</td><td>HTTP 402 状态码直接收稳定币</td><td class="num">181 天</td><td>Coinbase x402 仓库</td></tr>
+      <tr><td>Uniswap CCA</td><td>连续清算拍卖发币并自动建池</td><td class="num">峰值未知</td><td>Uniswap 仓库</td></tr>
+      <tr><td>ERC-8183 Agent 托管</td><td>Agent 任务托管与可验证结算</td><td class="num">峰值未知</td><td>ERCs PR、Ethereum Magicians</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <div class="head">
+    <h2>全部玩法分七类</h2>
+    <p>按"改变了哪个赚钱环节"分，不按链或题材分。颜色和上面的图一致。</p>
+  </div>
+  <div class="fam" id="fam"></div>
+</section>
+
+<section>
+  <div class="head">
+    <h2>中文先还是英文先</h2>
+    <p>口径：同一时间窗里，中文个人号首条 ≥100 赞、英文个人号首条 ≥500 赞，谁更早。媒体和项目官号不算。</p>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>谁先</th><th>玩法</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td><span class="pill zh">中文先 · 5</span></td><td>BRC-20、Runes、EVM 链铭文、friend.tech、ERC-404</td><td>能"人人批量冲"的：公平铸造、低门槛、拼手速和脚本。例：0xWatell 2023-03-18 讲 BRC-20，比爆发早 45 天。</td></tr>
+      <tr><td><span class="pill en">英文先 · 7</span></td><td>Ordinals、Solana meme、AI Agent 代币、BSC/four.meme、InfoFi、Blast/EigenLayer 积分、x402</td><td>收藏、meme 文化、积分和基础设施类。连"中文 meme"迁移到 BSC 都是英文侧先有高互动。</td></tr>
+      <tr><td><span class="pill na">没配上 · 3</span></td><td>Binance Alpha 积分等</td><td>只有一侧有合格个人帖。Alpha 积分中文首条是 Bitwux 2025-04-28 的亲测帖，英文侧没找到合格的。</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <div class="head">
+    <h2>谁能连续抓住窗口</h2>
+    <p>口径放宽到你说的范围：大玩法、小活动、几个人赚到钱的方法、拉群推销 Alpha、帮工具推广拿返佣、复盘自己赚的钱，都算。条件是<b>在峰值之前发出来、能看出具体怎么做</b>，并且在两个以上不同机会里做到。</p>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>账号</th><th>次数</th><th>抓到过的</th><th>注意</th></tr></thead>
+    <tbody>
+      <tr class="grp"><td colspan="4">重点关注（14 人）</td></tr>
+      <tr><td>Frog <span class="mono">@wronguser000</span></td><td class="num">8</td><td>Manta、Ekubo、Ambient、Hyperliquid、Tensor、Maverick、Magic Eden、Variational</td><td><span class="pill mk">带推荐码</span></td></tr>
+      <tr><td>0xSun <span class="mono">@0xSunNFT</span></td><td class="num">7</td><td>friend.tech、DN404、Huhu/Merlin、Miner ERC-X、Moby、Blast</td><td><span class="pill mk">邀请链接</span> <span class="pill mk">曾有月费群</span></td></tr>
+      <tr><td>雪糕战神 <span class="mono">@Hy78516012</span></td><td class="num">7</td><td>Pirate、Zeus、WEN、SQD、Lingo、KIP、Nodepay</td><td></td></tr>
+      <tr><td>MingoAirdrop</td><td class="num">7</td><td>Hyperliquid、PRIME、ARB、LayerZero、zkSync、STRK、PIXEL</td><td><span class="pill mk">有赞助</span> <span class="pill mk">曾有付费版</span></td></tr>
+      <tr><td>kevin_airdrop</td><td class="num">6</td><td>Hyperliquid、SmartLayer、BICO、ARB、STRK、zkSync</td><td><span class="pill mk">学院/社群</span></td></tr>
+      <tr><td>CC2Ventures</td><td class="num">5</td><td>ARB、Tensor、Hyperliquid、Parcl、EtherFi</td><td><span class="pill mk">返佣</span></td></tr>
+      <tr><td>The DeFi Edge / Edgy</td><td class="num">3</td><td>Tensor、Runes、Kaito Yaps（平均早于峰值 22 天）</td><td><span class="pill mk">付费社区</span></td></tr>
+      <tr><td>Farmercist</td><td class="num">3</td><td>Portal、Grass、Gradient</td><td><span class="pill mk">明确做邀请推广</span></td></tr>
+      <tr><td>大宇 <span class="mono">@BTCdayu</span></td><td class="num">3</td><td>Unibot 返佣、Banana 预售、Blast 推广</td><td><span class="pill mk">推广</span></td></tr>
+      <tr><td>梦想成为科学家 <span class="mono">@Btc_Crush</span></td><td class="num">3</td><td>Runestone、PIZZA、PENGU</td><td></td></tr>
+      <tr><td>mooncat2878</td><td class="num">3</td><td>Blur S1、Blast、Portal</td><td></td></tr>
+      <tr><td>撸毛的柚子 <span class="mono">@adolyb2</span></td><td class="num">3</td><td>ARB、NOSTR、STRK</td><td></td></tr>
+      <tr><td>西瓜 <span class="mono">@CryptoMelon365</span></td><td class="num">3</td><td>ARB、STRK、zkSync</td><td></td></tr>
+      <tr><td>加密狗 <span class="mono">@JiamigouCn</span></td><td class="num">3</td><td>dYdX、FORTH、Lowb</td><td></td></tr>
+      <tr class="grp"><td colspan="4">关注（5 人）</td></tr>
+      <tr><td>Bitwux</td><td class="num">2</td><td>Binance Alpha 积分首波、Kaito（平均早于峰值 45 天）</td><td></td></tr>
+      <tr><td>无颜 <span class="mono">@WY_mask</span> · 空投守卫 <span class="mono">@Airdrop_Guard</span> · NFTCPS · gm365</td><td class="num">2</td><td>各两次独立命中</td><td></td></tr>
+      <tr class="grp"><td colspan="4">观察</td></tr>
+      <tr><td>River <span class="mono">@0xRiver8</span> · 91videoeth</td><td class="num">1</td><td>River 有 Axiom 返佣复盘</td><td><span class="pill mk">返佣</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">局限：92 条命中帖里只有 4 条能精确算出"早于峰值多少天"，大部分只能确认发在峰值之前。没统计他们推过但没火的（没有失败分母），所以命中次数会偏高。Binance Square、公众号、TG 频道的原生内容还没采。</p>
+  <p class="callout">这些人的共同点：<b>给具体动作</b>（金额、积分、步骤），擅长资格、低成本交互、脚本和早期邀请；一个机会结束就迁到下一个；多数同时在做推广，赚的一部分是返佣。愿意晒亏损的复盘更可信。</p>
+</section>
+
+<section>
+  <div class="head">
+    <h2>监测规则</h2>
+    <p>三层一起用：源头材料决定"有没有新东西"，人决定"已经有人在赚了"，量能决定"离峰值还有多远"。下面每条都对应上面的数据。</p>
+  </div>
+
+  <h3>倒计时：从能参与那天开始算</h3>
+  <div class="clock">
+    <div><span class="t">第 0 天 · 源头出现</span><p>官方文档、FAQ、仓库出现规则改动。AI 判断是否改了六件事之一，是就记一条。</p></div>
+    <div><span class="t">第 0–7 天 · 能参与</span><p>小额试一次，同时查人名单里有没有人在做。社交、内容、仿制类此时就要决定，它们可能 1–3 周到顶。</p></div>
+    <div><span class="t">第 7–45 天 · 主窗口</span><p>推广、拉人、出教程都放在这段。近期中位 92 天到顶，45 天后已过半。</p></div>
+    <div class="stop"><span class="t">峰值信号 · 停手</span><p>7 日均值连续一周不创新高，或中文大推广（≥200 赞 / ≥10 万浏览）已出现。不再加新投入。</p></div>
+  </div>
+
+  <div class="layers">
+    <div class="layer"><span class="role">第一层 · 源头材料</span><h3>每天扫官方入口</h3>
+      <ul>
+        <li><b>近两年的入口</b>：Binance Alpha FAQ、pump-public-docs 和 IDL、Zora coins 仓库、Hyperliquid SDK/HIP、Coinbase x402、Uniswap 仓库、Virtuals 月报</li>
+        <li><b>标准和提案</b>：ERCs PR、Ethereum Magicians、各协议治理论坛</li>
+        <li><b>交易所活动页</b>：积分、Launchpool、Alpha 类规则变更</li>
+        <li><b>AI 只判一件事</b>：是否改变了发行、分配、产出、转让、成本或准入。是 → 记录日期并分型：A 推广型（有返佣/邀请）或 B 参与型（积分、资格、价差）</li>
+      </ul></div>
+    <div class="layer"><span class="role">第二层 · 人</span><h3>中英各一份名单</h3>
+      <ul>
+        <li><b>入池</b>：两个以上不同机会里，在峰值前发过能照做的帖，或晒过自己赚到的钱。小活动、拉群、推广工具都算</li>
+        <li><b>分级</b>：3 次以上为重点，2 次关注，1 次但质量高的放观察。种子用上面 14 + 5 人</li>
+        <li><b>每次命中记</b>：发帖日、距峰值多少天、带没带邀请/返佣。带推广不扣分，但要标出来</li>
+        <li><b>降级</b>：半年里没有一次在峰值前命中，降一级；只在峰值后发教程的，移出</li>
+        <li><b>加分</b>：披露亏损或失败的复盘</li>
+      </ul></div>
+    <div class="layer"><span class="role">第三层 · 量能</span><h3>判断离峰值多远</h3>
+      <ul>
+        <li><b>起量</b>：连续 3 天，7 日均值 ≥ 前 7 日的 2 倍，且日费用 ≥ 1 万美元</li>
+        <li><b>快到顶</b>：7 日均值一周不创新高。这就是停手点</li>
+        <li><b>数据</b>：DefiLlama 每日费用、成交量；拿不到就看锚定币成交额，最后才看 Google Trends</li>
+        <li>阈值是按历史定的，还没有用新玩法前瞻检验过</li>
+      </ul></div>
+  </div>
+
+  <ol class="rules">
+    <li><h3>别按大类猜谁先火</h3><p>中文先 5 组、英文先 7 组，同一个生态内部都会反过来。每条源头记录都要同时搜中英两边的个人号。</p></li>
+    <li><h3>别等收入数据</h3><p>雷达回测里 6 个收费型产品，月度收入信号全部晚于中文第一个大推广。收入只能用来确认，入场看人和帖。</p></li>
+    <li><h3>仿制和迁移按短窗口处理</h3><p>"把 X 搬到 Y 链"、内容和社交类，按几天到三周处理：ERC-404 起源 7 天到顶，friend.tech 能参与 10 天到顶，Zora 当天到顶。</p></li>
+    <li><h3>平台规则类窗口最长，但也最透明</h3><p>Alpha 积分、HIP-3、pump 分成这类平台改规则的，能参与后 3–6 个月才到顶，源头都在官方文档里，最适合每天扫。</p></li>
+  </ol>
+
+  <div class="layer"><span class="role">搜人用的查询（X 限速脚本，每小时 ≤8 次）</span>
+    <ul class="mono qsm">
+      <li><code>("复盘" OR "第一桶金" OR "怎么赚到") ("返佣" OR "Alpha积分" OR "撸毛收益")</code></li>
+      <li><code>("GMGN" OR "Axiom" OR "工具名") ("推广收入" OR "返佣收入" OR "后台")</code></li>
+      <li><code>("how I made" OR "case study" OR "earned" OR "farmed") ("airdrop" OR "affiliate")</code></li>
+      <li><code>from:账号 (复盘 OR 收益 OR 赚 OR 返佣 OR made OR earned OR claimed) since: until:</code></li>
+    </ul>
+    <p class="note">Binance Square、公众号、TG 频道的同类查询还没建，下一步补。</p>
+  </div>
+</section>
+
+<footer>数据来源：F:/work/research-build/crypto-meta-history（metas.json、rule-inputs.json、catchers.json、MONITOR.md）、temporal-reset-radar、crypto-play-change-scan，2026-11-10。峰值是代理指标的最高点，用来近似"开始不赚钱"，不是真实利润曲线。每年组样本 1–8 个，趋势结论只是描述，不是统计检验。</footer>
+</div>
+<div id="plays-tip" role="status" aria-live="polite"></div>
+</div>
+<div id="sec-timing" class="tl hidden">
+<div class="wrap">
+<header class="prose">
+  <div class="eyebrow">币圈新玩法 · 源头到起爆的时间差 · 2026-11-11</div>
+  <h1>玩法时间差档案</h1>
+  <p class="lede">回溯 37 个币圈玩法：每个玩法最早从哪冒出来、最早的推文是谁发的、多久之后火起来、中文圈什么时候跟上。最后是试跑出来的当前前十，逐个说清楚是什么。</p>
+</header>
+
+<section>
+  <div class="sechead"><h2>先说结论</h2></div>
+  <div class="keys">
+    <div class="key"><div class="big warm">3 天</div><b>Meme 币：源头到火起来的中位天数</b><p>PEPE、TRUMP、Broccoli、币安人生这类，0 到 11 天就火。只能抢，来不及做推广。</p></div>
+    <div class="key"><div class="big">45 天 / 45 天</div><b>交易工具 / 积分活动的中位天数</b><p>Axiom、GMGN、pump.fun、币安 Alpha 积分这类，有几周到几个月的窗口。你靠推广、返佣、拉群赚钱，吃的就是这一段。</p></div>
+    <div class="key"><div class="big">20/37</div><b>最早源头是项目官方自己</b><p>官方 X 首发或官方公告、FAQ。加上代码仓库，三分之二的玩法第一手消息都不来自大 V。</p></div>
+    <div class="key"><div class="big warm">中位 7 天</div><b>中文圈什么时候到</b><p>已核对 17 个案例的中英文最早推。7 个中英差不到 1 天（friend.tech、ERC-404、BOME 预售玩法、币安 Alpha（平台）、BNB TST / four.meme、CZ Broccoli、Believe / Launchcoin），币安自家产品中文圈是同步知道的。中文明显晚的是：x402 支付协议 晚 153 天、Bitcoin Runes 晚 119 天、Bitcoin Ordinals 晚 77 天、Axiom 交易终端 晚 52 天。信息差只在这类英文圈先起的玩法上。</p></div>
+  </div>
+</section>
+
+<section id="top10">
+  <div class="sechead"><h2>当前前十，逐个说清楚</h2>
+  <p class="prose">窗口是 2026-10-11 到 11-11。排序看三层：源头（有没有新规则）、有人在做（有流量的个人号自述）、量起来（DefiLlama 费用或成交在涨）。</p></div>
+  <div class="cards">
+<article class="card" id="t-elysium">
+<header><span class="rank mono">01</span><h3>Elysium 生态发射台</h3><span class="pill hot">够信号·快窗口</span></header>
+<dl>
+<dt>是什么</dt><dd>Kinetiq（Hyperliquid 上做 HYPE 流动性质押的协议）推出的 HYPE 专属二层网络。用 Arbitrum Orbit 技术，结算到 HyperEVM，gas 用 HYPE，目标出块约 100 毫秒，11 月 9 日主网上线。链上很快冒出一批发币平台：Ascend（以 KNTQ 作协议币）、Montra、Kalos、Volta、Citadel、BunnyPad。新币的毕业路径是“长尾 AMM → PropAMM → HyperCore 现货 → HIP-3 永续”。</dd>
+<dt>怎么赚</dt><dd>在发射台早期打新、做早期流动性；如果发射台有邀请返佣，就做中文推广；也可以写中文上手教程。Elysium 本身没有代币和官方积分，排序器收入 50% 回购 KNTQ、25% 给开发者、25% 进国库。</dd>
+<dt>数据</dt><dd>Ascend 上线第 2 天：24 小时费用 8.08 万美元、成交 596 万美元，7 日费用 18.9 万美元（DefiLlama）。</dd>
+<dt>谁在说</dt><dd>中文：WY_mask 11-01、11-07（74 赞）、11-08（61 赞）；g0money 11-06（75 赞、1.6 万浏览）；HyperEVM_CN 11-02（74 赞）。抽奖帖 congge918 218 赞，zx_hey 188 赞、6.2 万浏览，已经贴着“大推广”门槛。</dd>
+<dt>最早推文</dt><dd><span class="tw"><span class="mono">2026-10-31</span> @zenyield <span class="lang">英</span> <span class="meta">138 赞</span></span> ；中文最早 <span class="tw"><span class="mono">2026-11-02</span> @HyperEVM_CN <span class="lang">中</span> <span class="meta">74 赞</span></span></dd>
+<dt>风险</dt><dd>跨桥提现要等 7 天；11-09 有人发帖称“诈骗链，relay 已下架”；发射台 rug 风险高。</dd>
+<dt>判断</dt><dd class="verdict">只有它三层（源头、有人在做、量起来）全齐。但中文已到大推广边缘，按规则属于“第 0–7 天小额试”的快窗口。</dd>
+</dl></article>
+<article class="card" id="t-centralcity">
+<header><span class="rank mono">02</span><h3>x402 Agent 付费积分（Central City / vAPI）</h3><span class="pill open">观察·信息差最大</span></header>
+<dl>
+<dt>是什么</dt><dd>x402 是 Coinbase 做的“按次付费”协议：AI agent 调一次接口就用 USDC 付一次钱。Central City（centralcity.ai）是 agent 的城市：每个 agent 领一个 ERC-8004 身份护照，在 Base 和 Arc 链上用 x402 互相付费，已注册约 145.7 万个 agent，有 MCP 插件可以直接接。vAPI 是另一家，发 100 万代币积分，agent 调用它的服务商接口就能赚积分。</dd>
+<dt>怎么赚</dt><dd>自己跑 agent 调用攒积分（成本是每次几分钱的 USDC）；中文圈几乎没人写，适合做第一篇中文教程或工具。</dd>
+<dt>数据</dt><dd>Central City：DefiLlama 10-15 起有数据，7 日均值约 16.3 万美元/日，还在创新高，连续 5 天加速。vAPI 官推 11-04 积分公告 4087 赞、8.9 万浏览。</dd>
+<dt>谁在说</dt><dd>英文有，中文本轮查询零覆盖。</dd>
+<dt>最早推文</dt><dd><span class="tw"><span class="mono">2026-11-04</span> @vAPI 官推 <span class="lang">英</span> <span class="meta">4,087 赞 · 8.9 万浏览</span><span class="twnote">积分公告</span></span></dd>
+<dt>风险</dt><dd>积分值多少钱不知道；大量刷调用的女巫风险；协议费用里有多少是刷出来的看不出来。</dd>
+<dt>判断</dt><dd class="verdict">中文零覆盖、量在涨，是时间差最大的一个；缺“个人亲测自述”，所以只能算观察。</dd>
+</dl></article>
+<article class="card" id="t-hlout">
+<header><span class="rank mono">03</span><h3>Hyperliquid Outcomes + 第三季空投预期</h3><span class="pill open">观察</span></header>
+<dl>
+<dt>是什么</dt><dd>Hyperliquid 上的事件结果市场（押某件事会不会发生，类似 Polymarket）。同时市场在猜 Hyperliquid 第三季空投（S3）。</dd>
+<dt>怎么赚</dt><dd>在 Outcomes 上交易，赌它会计入 S3。官方没确认 S3 规则，属于“埋伏”。</dd>
+<dt>数据</dt><dd>Outcomes 日成交 7 日均值 638 万美元，创新高，连续 6 天加速。</dd>
+<dt>谁在说</dt><dd>MingoAirdrop 10-29（193 赞）：“Hyperliquid S3 is gonna hit like crack”“美国用户也能领下一次空投”。另有 trade.xyz 和 ICE（纽交所母公司）合作的消息。</dd>
+<dt>最早推文</dt><dd><span class="tw"><span class="mono">2026-10-29</span> @MingoAirdrop <span class="lang">英</span> <span class="meta">193 赞</span><span class="twnote">S3 预期</span></span></dd>
+<dt>风险</dt><dd>S3 是猜的；预测市场在德国的合规性要自己看。</dd>
+<dt>判断</dt><dd class="verdict">量和传言都有，缺官方规则（源头层）。</dd>
+</dl></article>
+<article class="card" id="t-omenx">
+<header><span class="rank mono">04</span><h3>OmenX 杠杆预测市场</h3><span class="pill closed">观察·不早了</span></header>
+<dl>
+<dt>是什么</dt><dd>能加杠杆押事件结果的预测市场（把永续合约的玩法搬到预测市场上）。公开测试网 2026-03-30 就开了，用模拟资金交易攒积分（OmenX Points），计划上 Base 主网。创始人自称做过币安和 Bybit 的期货负责人，3 月宣布拿到数百万美元天使轮（GlobeNewswire 通稿）。</dd>
+<dt>怎么赚</dt><dd>测试网刷积分（零成本，赌主网空投）；主网上线后可能有推广返佣，目前没公开规则。</dd>
+<dt>数据</dt><dd>DefiLlama 10-29 起收录，11-11 日成交 7 日均 1508 万美元，比前一周持平（1.05 倍），没在加速。口径是项目自报的链下数据，打折看。</dd>
+<dt>谁在说</dt><dd>本轮中文没有查到有流量的帖子。</dd>
+<dt>最早推文</dt><dd><span class="tw"><span class="mono">2026-06-10</span> <a href="https://x.com/i/status/2064658616914002344" target="_blank" rel="noopener">@Crypto_He</a> <span class="lang">中</span> <span class="meta">49 赞 · 2.0 万浏览</span><span class="twnote">空投教程，早于 DefiLlama 收录 4 个多月</span></span> ；中文最早 <span class="tw"><span class="mono">2026-06-10</span> <a href="https://x.com/i/status/2064658616914002344" target="_blank" rel="noopener">@Crypto_He</a> <span class="lang">中</span> <span class="meta">49 赞 · 2.0 万浏览</span></span></dd>
+<dt>风险</dt><dd>自报数据不可核；测试网已开 7 个多月，积分池早被摊薄；airdrops.io 已收录，说明撸毛圈早知道。</dd>
+<dt>判断</dt><dd class="verdict">成本低，但不早了，也没有第三方能核的数据。降为观察。</dd>
+</dl></article>
+<article class="card" id="t-metric">
+<header><span class="rank mono">05</span><h3>Metric（PropAMM 基础设施）</h3><span class="pill open">观察</span></header>
+<dl>
+<dt>是什么</dt><dd>“主动报价 AMM”的基础设施：做市商自己报价、链上撮合，比普通 AMM 滑点低。Elysium 新币毕业路径里的 PropAMM 就是这一类。</dd>
+<dt>怎么赚</dt><dd>目前没有公开的积分或返佣，主要是可能的空投（airdrops.io 已列为 New）。</dd>
+<dt>数据</dt><dd>V1 日成交 2.97 亿美元，增长 5.5 倍。</dd>
+<dt>谁在说</dt><dd>中文 0xSunNFT 10-16（121 赞、3.7 万浏览）；52Hz_eth 11-08（94 赞）。</dd>
+<dt>最早推文</dt><dd><span class="na">未定位</span> ；中文最早 <span class="tw"><span class="mono">2026-10-16</span> <a href="https://x.com/i/status/2110933532726252017" target="_blank" rel="noopener">@0xSunNFT</a> <span class="lang">中</span> <span class="meta">121 赞 · 3.7 万浏览</span></span></dd>
+<dt>风险</dt><dd>成交大不等于散户能分到；没有明确参与路径。</dd>
+<dt>判断</dt><dd class="verdict">量大、中文已有人写，缺“怎么参与”。</dd>
+</dl></article>
+<article class="card" id="t-popdex">
+<header><span class="rank mono">06</span><h3>PopDEX Perps（Morph 链永续）</h3><span class="pill open">观察</span></header>
+<dl>
+<dt>是什么</dt><dd>Morph 链上的永续合约 DEX，Foresight Ventures 单独投了 3000 万美元种子轮。进场要邀请码（官方 Discord 或 X 发放），从 Arbitrum 充 USDT。官方明确说不搞传统的积分刷量和租量，但第一轮发过奖励：提测试网反馈的人 500 USDT，累计成交 ≥1 万 USDT 的“创世交易者”分 2000 USDT。</dd>
+<dt>怎么赚</dt><dd>在 PopDEX 和别的永续所开反向对冲仓刷成交（赌后续回溯空投）；邀请码本身能拿来做推广。</dd>
+<dt>数据</dt><dd>日费用 6.8 万美元，7 日均值是峰值的 0.98（还在顶部附近），30 天涨了 6.27 倍。</dd>
+<dt>谁在说</dt><dd>本轮没查到中文有流量帖。</dd>
+<dt>最早推文</dt><dd><span class="tw"><span class="mono">2026-08-14</span> <a href="https://x.com/i/status/2088184818664354109" target="_blank" rel="noopener">@PLuto_Miss</a> <span class="lang">中</span> <span class="meta">60 赞 · 6.3 万浏览</span></span> ；中文最早 <span class="tw"><span class="mono">2026-08-14</span> <a href="https://x.com/i/status/2088184818664354109" target="_blank" rel="noopener">@PLuto_Miss</a> <span class="lang">中</span> <span class="meta">60 赞 · 6.3 万浏览</span><span class="twnote">09-29 WY_mask 晒 4 轮现金奖励</span></span></dd>
+<dt>风险</dt><dd>小链流动性薄；费用可能是刷量。</dd>
+<dt>判断</dt><dd class="verdict">量在涨、有过真金白银的回溯奖励，但官方不承诺积分，缺“有人在做”的亲测。</dd>
+</dl></article>
+<article class="card" id="t-primus">
+<header><span class="rank mono">07</span><h3>Primus Labs</h3><span class="pill closed">已饱和</span></header>
+<dl>
+<dt>是什么</dt><dd>零知识数据证明项目。Kaito 第二季发帖积分 + Confidential Vault 存款积分。</dd>
+<dt>怎么赚</dt><dd>存款攒积分、发帖攒 Kaito 积分。</dd>
+<dt>数据</dt><dd>有人存了 2000 美元 ×2 的自述（Farmercist）。</dd>
+<dt>谁在说</dt><dd>中文 4623 名创作者在 Kaito 榜上，大量邀请链接帖，早已饱和。</dd>
+<dt>最早推文</dt><dd><span class="na">未定位</span> ；中文最早 <span class="tw"><span class="mono">2026-10-12</span> @ccy1871 <span class="lang">中</span> <span class="meta">72 赞</span></span></dd>
+<dt>风险</dt><dd>人太多，单人分到的很少。</dd>
+<dt>判断</dt><dd class="verdict">有信号但窗口已关。</dd>
+</dl></article>
+<article class="card" id="t-combos">
+<header><span class="rank mono">08</span><h3>Polymarket Combos（串关）</h3><span class="pill closed">观察·接近顶部</span></header>
+<dl>
+<dt>是什么</dt><dd>Polymarket 的组合下注（多场一起押，全中才赢），报价用 RFQ，目前只有体育盘。</dd>
+<dt>怎么赚</dt><dd>参与型；Polymarket 本身对很多地区有限制。</dd>
+<dt>数据</dt><dd>日费用 7 日均值是峰值的 0.88。</dd>
+<dt>谁在说</dt><dd>英文 Salsburysteak18 11-05 一条 2.4 万赞（大概率是爆单晒图）。</dd>
+<dt>最早推文</dt><dd><span class="tw"><span class="mono">2026-11-05</span> @Salsburysteak18 <span class="lang">英</span> <span class="meta">24,000 赞</span><span class="twnote">大概率是爆单晒图</span></span></dd>
+<dt>风险</dt><dd>赌博属性；地区限制。</dd>
+<dt>判断</dt><dd class="verdict">量已接近顶部。</dd>
+</dl></article>
+<article class="card" id="t-yolo">
+<header><span class="rank mono">09</span><h3>Jupiter YOLO</h3><span class="pill closed">只是热点</span></header>
+<dl>
+<dt>是什么</dt><dd>Jupiter（Solana 最大的交易聚合器）旗下 Jupiter Labs 的实验产品，10-15 官推上线 Beta：押 SOL、BTC、ETH（后加 ZEC、HYPE）短时涨跌，最高 1000 倍杠杆，10 美元起。猜对赢钱，猜错本金归零。对手方是“庄家资金池”，不是其他交易者；池子没钱时，赢的钱排队等补充后再付。官方注明未经审计。</dd>
+<dt>怎么赚</dt><dd>本质是对赌，没有公开的积分或返佣；能赚的只有“写中文上手/风险说明”这类内容流量。</dd>
+<dt>数据</dt><dd>7 日费用均值约 1.58 万美元/日，创新高。</dd>
+<dt>谁在说</dt><dd>本轮没查到。</dd>
+<dt>最早推文</dt><dd><span class="tw"><span class="mono">2026-10-15</span> <a href="https://x.com/i/status/2110733927094616280" target="_blank" rel="noopener">@CryptoGlennimal</a> <span class="lang">英</span> <span class="meta">49 赞 · 0.1 万浏览</span><span class="twnote">上线当天</span></span></dd>
+<dt>风险</dt><dd>未审计；庄家池不够时赢的钱会延迟支付，没有到账时间保证；纯赌博属性。</dd>
+<dt>判断</dt><dd class="verdict">量在涨，但没有积分/返佣路径，对普通人不是机会，只是热点。</dd>
+</dl></article>
+<article class="card" id="t-agentid">
+<header><span class="rank mono">10</span><h3>币安 Agent ID / Agentic Wallet</h3><span class="pill closed">已到峰</span></header>
+<dl>
+<dt>是什么</dt><dd>币安钱包给 AI agent 的钱包（MPC，无私钥）和身份：Agent ID 是基于 SPACE ID 的 .ai 名字，免费、先到先得。Binance AI Pro 10-19 上线。</dd>
+<dt>怎么赚</dt><dd>免费领名字（可能有后续空投或二手名字价值）。</dd>
+<dt>数据</dt><dd>10-26 领取量超过 10 万。</dd>
+<dt>谁在说</dt><dd>中文 gm365 10-31 发了 38 条书签合集；WY_mask 11-03 一条 217 赞、5.6 万浏览，已到大推广门槛。</dd>
+<dt>最早推文</dt><dd><span class="tw"><span class="mono">2026-10-29</span> @WY_mask <span class="lang">中</span> <span class="meta">112 赞</span></span> ；中文最早 <span class="tw"><span class="mono">2026-11-03</span> @WY_mask <span class="lang">中</span> <span class="meta">217 赞 · 5.6 万浏览</span><span class="twnote">已到中文大推广门槛</span></span></dd>
+<dt>风险</dt><dd>名字可能一文不值。</dd>
+<dt>判断</dt><dd class="verdict">币安自家产品，中文同步，没有时间差。</dd>
+</dl></article>
+  </div>
+</section>
+
+<section>
+  <div class="sechead"><h2>从源头到火起来要多久</h2>
+  <p class="prose">每个点是一个案例，横轴是天数（对数刻度，越往右越慢），竖线是这一类的中位数。橙色点是 14 天内就火的。鼠标移到点上看名字。</p></div>
+  <div class="figure"><div class="scroll"><svg viewBox="0 0 760 340" role="img" aria-label="各类玩法从最早源头到火起来的天数，对数刻度">
+<line x1="199.0" y1="24" x2="199.0" y2="314" class="grid"/><text x="199.0" y="332" class="tick" text-anchor="middle">1天</text>
+<line x1="336.5" y1="24" x2="336.5" y2="314" class="grid"/><text x="336.5" y="332" class="tick" text-anchor="middle">1周</text>
+<line x1="439.3" y1="24" x2="439.3" y2="314" class="grid"/><text x="439.3" y="332" class="tick" text-anchor="middle">1月</text>
+<line x1="516.9" y1="24" x2="516.9" y2="314" class="grid"/><text x="516.9" y="332" class="tick" text-anchor="middle">3月</text>
+<line x1="615.8" y1="24" x2="615.8" y2="314" class="grid"/><text x="615.8" y="332" class="tick" text-anchor="middle">1年</text>
+<line x1="713.8" y1="24" x2="713.8" y2="314" class="grid"/><text x="713.8" y="332" class="tick" text-anchor="middle">4年</text>
+<text x="136" y="61.0" class="rowlab" text-anchor="end">Meme 币</text>
+<line x1="150" y1="57.0" x2="736" y2="57.0" class="row"/>
+<line x1="276.6" y1="43.0" x2="276.6" y2="71.0" class="med"/>
+<circle cx="150.0" cy="51.0" r="6" class="dot fast" tabindex="0" data-tip="CZ Broccoli：2025-02-13 → 2025-02-13，0 天"><title>CZ Broccoli：2025-02-13 → 2025-02-13，0 天</title></circle>
+<circle cx="199.0" cy="57.0" r="6" class="dot fast" tabindex="0" data-tip="TRUMP 官方 meme：2025-01-17 → 2025-01-18，1 天"><title>TRUMP 官方 meme：2025-01-17 → 2025-01-18，1 天</title></circle>
+<circle cx="276.6" cy="63.0" r="6" class="dot fast" tabindex="0" data-tip="BOME 预售玩法：2024-03-13 → 2024-03-16，3 天"><title>BOME 预售玩法：2024-03-13 → 2024-03-16，3 天</title></circle>
+<circle cx="276.6" cy="51.0" r="6" class="dot fast" tabindex="0" data-tip="BNB TST / four.meme：2025-02-06 → 2025-02-09，3 天"><title>BNB TST / four.meme：2025-02-06 → 2025-02-09，3 天</title></circle>
+<circle cx="276.6" cy="57.0" r="6" class="dot fast" tabindex="0" data-tip="币安人生（BNB meme）：2025-10-04 → 2025-10-07，3 天"><title>币安人生（BNB meme）：2025-10-04 → 2025-10-07，3 天</title></circle>
+<circle cx="296.9" cy="63.0" r="6" class="dot fast" tabindex="0" data-tip="PEPE：2023-04-14 → 2023-04-18，4 天"><title>PEPE：2023-04-14 → 2023-04-18，4 天</title></circle>
+<circle cx="325.6" cy="51.0" r="6" class="dot fast" tabindex="0" data-tip="GOAT / AI meme：2024-10-10 → 2024-10-16，6 天"><title>GOAT / AI meme：2024-10-10 → 2024-10-16，6 天</title></circle>
+<circle cx="368.4" cy="57.0" r="6" class="dot fast" tabindex="0" data-tip="BONK（Solana 狗币）：2022-12-25 → 2023-01-05，11 天"><title>BONK（Solana 狗币）：2022-12-25 → 2023-01-05，11 天</title></circle>
+<circle cx="439.3" cy="63.0" r="6" class="dot" tabindex="0" data-tip="WIF（戴帽狗）：2023-11-20 → 2023-12-20，30 天"><title>WIF（戴帽狗）：2023-11-20 → 2023-12-20，30 天</title></circle>
+<text x="136" y="107.0" class="rowlab" text-anchor="end">交易工具/发射台</text>
+<line x1="150" y1="103.0" x2="736" y2="103.0" class="row"/>
+<line x1="467.9" y1="89.0" x2="467.9" y2="117.0" class="med"/>
+<circle cx="345.9" cy="97.0" r="6" class="dot fast" tabindex="0" data-tip="SunPump（TRON meme）：2024-08-12 → 2024-08-20，8 天"><title>SunPump（TRON meme）：2024-08-12 → 2024-08-20，8 天</title></circle>
+<circle cx="368.4" cy="103.0" r="6" class="dot fast" tabindex="0" data-tip="Clanker：2024-11-08 → 2024-11-19，11 天"><title>Clanker：2024-11-08 → 2024-11-19，11 天</title></circle>
+<circle cx="394.9" cy="109.0" r="6" class="dot" tabindex="0" data-tip="Believe / Launchcoin：2025-04-28 → 2025-05-14，16 天"><title>Believe / Launchcoin：2025-04-28 → 2025-05-14，16 天</title></circle>
+<circle cx="429.2" cy="97.0" r="6" class="dot" tabindex="0" data-tip="Axiom 交易终端：2025-01-20 → 2025-02-15，26 天"><title>Axiom 交易终端：2025-01-20 → 2025-02-15，26 天</title></circle>
+<circle cx="467.9" cy="103.0" r="6" class="dot" tabindex="0" data-tip="Virtuals AI Agent：2024-10-15 → 2024-11-29，45 天"><title>Virtuals AI Agent：2024-10-15 → 2024-11-29，45 天</title></circle>
+<circle cx="502.1" cy="109.0" r="6" class="dot" tabindex="0" data-tip="LetsBONK.fun：2025-04-25 → 2025-07-07，73 天"><title>LetsBONK.fun：2025-04-25 → 2025-07-07，73 天</title></circle>
+<circle cx="536.0" cy="97.0" r="6" class="dot" tabindex="0" data-tip="pump.fun 发币平台：2024-01-19 → 2024-05-16，118 天"><title>pump.fun 发币平台：2024-01-19 → 2024-05-16，118 天</title></circle>
+<circle cx="565.9" cy="103.0" r="6" class="dot" tabindex="0" data-tip="Zora 内容币：2025-01-23 → 2025-07-22，180 天"><title>Zora 内容币：2025-01-23 → 2025-07-22，180 天</title></circle>
+<circle cx="642.3" cy="109.0" r="6" class="dot" tabindex="0" data-tip="GMGN 交易终端：2023-06-01 → 2024-11-13，531 天"><title>GMGN 交易终端：2023-06-01 → 2024-11-13，531 天</title></circle>
+<text x="136" y="153.0" class="rowlab" text-anchor="end">积分·空投·交易所活动</text>
+<line x1="150" y1="149.0" x2="736" y2="149.0" class="row"/>
+<line x1="467.9" y1="135.0" x2="467.9" y2="163.0" class="med"/>
+<circle cx="390.3" cy="143.0" r="6" class="dot" tabindex="0" data-tip="Kaito Yaps（InfoFi）：2024-12-01 → 2024-12-16，15 天"><title>Kaito Yaps（InfoFi）：2024-12-01 → 2024-12-16，15 天</title></circle>
+<circle cx="423.5" cy="149.0" r="6" class="dot" tabindex="0" data-tip="币安 Alpha 积分：2025-04-25 → 2025-05-19，24 天"><title>币安 Alpha 积分：2025-04-25 → 2025-05-19，24 天</title></circle>
+<circle cx="452.2" cy="155.0" r="6" class="dot" tabindex="0" data-tip="Blast 积分挖矿：2023-11-21 → 2023-12-27，36 天"><title>Blast 积分挖矿：2023-11-21 → 2023-12-27，36 天</title></circle>
+<circle cx="467.9" cy="143.0" r="6" class="dot" tabindex="0" data-tip="Notcoin 点击挖矿：2023-11-25 → 2024-01-09，45 天"><title>Notcoin 点击挖矿：2023-11-25 → 2024-01-09，45 天</title></circle>
+<circle cx="482.1" cy="149.0" r="6" class="dot" tabindex="0" data-tip="Hyperliquid 积分→HYPE：2023-11-01 → 2023-12-26，55 天"><title>Hyperliquid 积分→HYPE：2023-11-01 → 2023-12-26，55 天</title></circle>
+<circle cx="512.9" cy="155.0" r="6" class="dot" tabindex="0" data-tip="pump 创作者分成：2025-05-08 → 2025-08-01，85 天"><title>pump 创作者分成：2025-05-08 → 2025-08-01，85 天</title></circle>
+<circle cx="554.4" cy="143.0" r="6" class="dot" tabindex="0" data-tip="币安 Alpha（平台）：2024-12-17 → 2025-05-19，153 天"><title>币安 Alpha（平台）：2024-12-17 → 2025-05-19，153 天</title></circle>
+<text x="136" y="199.0" class="rowlab" text-anchor="end">协议·玩法</text>
+<line x1="150" y1="195.0" x2="736" y2="195.0" class="row"/>
+<line x1="469.5" y1="181.0" x2="469.5" y2="209.0" class="med"/>
+<circle cx="336.5" cy="189.0" r="6" class="dot fast" tabindex="0" data-tip="ERC-404：2024-02-02 → 2024-02-09，7 天"><title>ERC-404：2024-02-02 → 2024-02-09，7 天</title></circle>
+<circle cx="354.2" cy="195.0" r="6" class="dot fast" tabindex="0" data-tip="friend.tech：2023-08-10 → 2023-08-19，9 天"><title>friend.tech：2023-08-10 → 2023-08-19，9 天</title></circle>
+<circle cx="361.7" cy="201.0" r="6" class="dot fast" tabindex="0" data-tip="Farcaster Frames：2024-01-26 → 2024-02-05，10 天"><title>Farcaster Frames：2024-01-26 → 2024-02-05，10 天</title></circle>
+<circle cx="469.5" cy="189.0" r="6" class="dot" tabindex="0" data-tip="Ethena USDe：2024-02-19 → 2024-04-05，46 天"><title>Ethena USDe：2024-02-19 → 2024-04-05，46 天</title></circle>
+<circle cx="560.6" cy="195.0" r="6" class="dot" tabindex="0" data-tip="x402 支付协议：2025-05-06 → 2025-10-20，167 天"><title>x402 支付协议：2025-05-06 → 2025-10-20，167 天</title></circle>
+<circle cx="561.0" cy="201.0" r="6" class="dot" tabindex="0" data-tip="Hyperliquid HIP-3：2025-05-01 → 2025-10-16，168 天"><title>Hyperliquid HIP-3：2025-05-01 → 2025-10-16，168 天</title></circle>
+<circle cx="715.2" cy="189.0" r="6" class="dot" tabindex="0" data-tip="Polymarket 预测市场：2020-06-16 → 2024-07-15，1490 天"><title>Polymarket 预测市场：2020-06-16 → 2024-07-15，1490 天</title></circle>
+<text x="136" y="245.0" class="rowlab" text-anchor="end">铭文</text>
+<line x1="150" y1="241.0" x2="736" y2="241.0" class="row"/>
+<line x1="491.7" y1="227.0" x2="491.7" y2="255.0" class="med"/>
+<circle cx="410.6" cy="235.0" r="6" class="dot" tabindex="0" data-tip="Bitcoin Ordinals：2023-01-20 → 2023-02-09，20 天"><title>Bitcoin Ordinals：2023-01-20 → 2023-02-09，20 天</title></circle>
+<circle cx="491.7" cy="241.0" r="6" class="dot" tabindex="0" data-tip="BRC-20 铭文代币：2023-03-08 → 2023-05-10，63 天"><title>BRC-20 铭文代币：2023-03-08 → 2023-05-10，63 天</title></circle>
+<circle cx="576.1" cy="247.0" r="6" class="dot" tabindex="0" data-tip="Bitcoin Runes：2023-09-25 → 2024-04-20，208 天"><title>Bitcoin Runes：2023-09-25 → 2024-04-20，208 天</title></circle>
+<text x="136" y="291.0" class="rowlab" text-anchor="end">公链/L2 生态</text>
+<line x1="150" y1="287.0" x2="736" y2="287.0" class="row"/>
+<line x1="527.5" y1="273.0" x2="527.5" y2="301.0" class="med"/>
+<circle cx="439.3" cy="281.0" r="6" class="dot" tabindex="0" data-tip="Robinhood Chain meme：2026-06-10 → 2026-07-10，30 天"><title>Robinhood Chain meme：2026-06-10 → 2026-07-10，30 天</title></circle>
+<circle cx="565.5" cy="287.0" r="6" class="dot" tabindex="0" data-tip="Base 从冷门到火热：2023-02-23 → 2023-08-21，179 天"><title>Base 从冷门到火热：2023-02-23 → 2023-08-21，179 天</title></circle>
+</svg></div>
+  <div class="legend"><span><i class="l1"></i>14 天内火起来</span><span><i class="l2"></i>超过 14 天</span><span><i class="l3"></i>该类中位数</span></div></div>
+</section>
+
+<section>
+  <div class="sechead"><h2>最早的源头在哪，盯什么</h2></div>
+  <div class="two">
+    <div class="bars"><div class="bar"><span class="blab">官方/创始人 X 首发</span><span class="btrack"><span class="bfill" data-w="100"></span></span><span class="bnum mono">15<small> / 37</small></span></div><div class="bar"><span class="blab">代码仓库·技术规范</span><span class="btrack"><span class="bfill" data-w="40"></span></span><span class="bnum mono">6<small> / 37</small></span></div><div class="bar"><span class="blab">官方博客·公告·FAQ</span><span class="btrack"><span class="bfill" data-w="33"></span></span><span class="bnum mono">5<small> / 37</small></span></div><div class="bar"><span class="blab">链上直接发行（无预告）</span><span class="btrack"><span class="bfill" data-w="27"></span></span><span class="bnum mono">4<small> / 37</small></span></div><div class="bar"><span class="blab">大人物/机器人推文催化</span><span class="btrack"><span class="bfill" data-w="27"></span></span><span class="bnum mono">4<small> / 37</small></span></div><div class="bar"><span class="blab">生态内平台（Farcaster/TG）</span><span class="btrack"><span class="bfill" data-w="20"></span></span><span class="bnum mono">3<small> / 37</small></span></div></div>
+    <ol class="watch">
+<li><b>头部平台官方号的新机制公告</b><span class="sub">币安钱包、Base/Coinbase 开发者号、Hyperliquid、pump.fun/Jupiter、Polymarket。只看带“积分、返佣、新池子、新链、发射台、测试网”字样的帖子。三分之二的玩法第一手消息在这里。</span></li>
+<li><b>官方文档和 FAQ 的新增页面</b><span class="sub">规则往往先写在文档里，比如币安 Alpha 积分 FAQ、Hyperliquid 的 HIP 文档。文档上线就是规则落地，比转述可靠。</span></li>
+<li><b>代码仓库和协议规范</b><span class="sub">Ordinals、Runes、HIP-3、x402 都是代码先出来，离火起来有 1 到 6 个月。适合做“早期教程”，不适合短线。</span></li>
+<li><b>DefiLlama 新出现的协议（量能确认）</b><span class="sub">每天扫一次：新上数据、7 日均值连续 3 天翻倍、日费用过 1 万美元。上面三类源头太多，靠这一层筛掉没人用的。</span></li>
+<li><b>新链或新生态里冒出来的发射台</b><span class="sub">Base 上的 Clanker、BNB 上的 four.meme、Elysium 上的 Ascend。生态一开张，第一批发币平台就是机会。</span></li>
+<li><b>大人物催化只用来抢 Meme</b><span class="sub">CZ、何一、Trump、马斯克的一句话。窗口 0 到 3 天，赚的是抢跑，不是推广。</span></li>
+    </ol>
+  </div>
+</section>
+
+<section id="cases">
+  <div class="sechead"><h2>37 个案例明细</h2>
+  <p class="prose">“源头→火”按最早可核实源头算；“首推→火”按本轮找到的最早相关推文算。最早推文是限速 X 搜索在给定时间范围内能返回的最早一条，不保证是全网第一条。已定位 29 个。</p></div>
+  <div class="filters" role="group" aria-label="按类别筛选"><button class="f on" data-f="all" type="button">全部 37</button><button class="f" data-f="meme" type="button">Meme 币 9</button><button class="f" data-f="tool" type="button">交易工具/发射台 9</button><button class="f" data-f="points" type="button">积分·空投·交易所活动 7</button><button class="f" data-f="protocol" type="button">协议·玩法 7</button><button class="f" data-f="inscr" type="button">铭文 3</button><button class="f" data-f="chain" type="button">公链/L2 生态 2</button></div>
+  <div class="tablebox">
+  <table>
+    <thead><tr><th>案例</th><th>最早源头</th><th>最早相关推文</th><th>中文最早有流量推</th><th>火起来</th><th class="num">源头→火</th><th class="num">首推→火</th><th>峰值</th><th>备注</th></tr></thead>
+    <tbody>
+<tr data-g="protocol">
+<td><b>Polymarket 预测市场</b><div class="sub">押注现实事件结果的链上市场</div><span class="chip g">协议·玩法</span></td>
+<td><span class="mono">2020-06-16</span> <span class="chip t-official_x">官方/创始人 X 首发</span><div class="sub">官方公开测试（P）</div><a class="sub" href="https://medium.com/polymarket/a-new-polymarket-is-coming-d98478ec86a" target="_blank" rel="noopener">源头链接</a></td>
+<td><span class="tw"><span class="mono">2020-06-16</span> <a href="https://x.com/i/status/1272901366713901056" target="_blank" rel="noopener">@Polymarket</a> <span class="lang">英</span> <span class="meta">567 赞</span><span class="twnote">公测上线当天</span></span></td>
+<td><span class="na">未定位</span></td>
+<td><span class="mono">2024-07-15</span><div class="sub">2024 美国大选周期成交放量（P：2024-08）</div></td>
+<td class="num"><span class="lag slow">1490</span></td>
+<td class="num"><span class="mono">1490</span> 天</td>
+<td><span class="mono">2024-11-06</span><div class="sub">Polymarket 日成交（M）</div></td>
+<td class="sub">2020 大选已有一波小高峰（L：2020-11-09），所以“4年”里含一次早期小火</td></tr>
+<tr data-g="meme">
+<td><b>BONK（Solana 狗币）</b><div class="sub">FTX 崩盘后 Solana 社区空投的狗币</div><span class="chip g">Meme 币</span></td>
+<td><span class="mono">2022-12-25</span> <span class="chip t-official_x">官方/创始人 X 首发</span><div class="sub">空投公告（P 写 12-10，主流记载为 12-25 空投）</div></td>
+<td><span class="tw"><span class="mono">2022-12-09</span> <a href="https://x.com/i/status/1601274114559430661" target="_blank" rel="noopener">@bonk_inu</a> <span class="lang">英</span> <span class="meta">76 赞</span><span class="twnote">官方宣布 20% 空投给 Solana NFT 持有者</span></span></td>
+<td><span class="na">未定位</span></td>
+<td><span class="mono">2023-01-05</span><div class="sub">市值大涨（P）</div></td>
+<td class="num"><span class="lag fast">11</span></td>
+<td class="num"><span class="mono">27</span> 天</td>
+<td><span class="mono">2023-01-05</span><div class="sub">价格（P）</div></td>
+<td class="sub"></td></tr>
+<tr data-g="inscr">
+<td><b>Bitcoin Ordinals</b><div class="sub">把图片等内容刻进比特币聪</div><span class="chip g">铭文</span></td>
+<td><span class="mono">2023-01-20</span> <span class="chip t-code">代码仓库·技术规范</span><div class="sub">Casey Rodarmor 博客发布协议（M）</div><a class="sub" href="https://rodarmor.com/blog/inscribing-mainnet/" target="_blank" rel="noopener">源头链接</a></td>
+<td><span class="tw"><span class="mono">2023-01-28</span> <a href="https://x.com/i/status/1619323900982349824" target="_blank" rel="noopener">@ercwl</a> <span class="lang">英</span> <span class="meta">624 赞</span></span></td>
+<td><span class="tw"><span class="mono">2023-04-15</span> <a href="https://x.com/i/status/1647157322282590209" target="_blank" rel="noopener">@GGstarlord</a> <span class="lang">中</span> <span class="meta">913 赞</span></span></td>
+<td><span class="mono">2023-02-09</span><div class="sub">铭文量激增（P）</div></td>
+<td class="num"><span class="lag mid">20</span></td>
+<td class="num"><span class="mono">12</span> 天</td>
+<td><span class="mono">2023-05-01</span><div class="sub">月销售额（M）</div></td>
+<td class="sub"></td></tr>
+<tr data-g="chain">
+<td><b>Base 从冷门到火热</b><div class="sub">Coinbase 的 L2</div><span class="chip g">公链/L2 生态</span></td>
+<td><span class="mono">2023-02-23</span> <span class="chip t-official_x">官方/创始人 X 首发</span><div class="sub">Coinbase 官宣 Base（P）</div></td>
+<td><span class="tw"><span class="mono">2023-02-22</span> <a href="https://x.com/i/status/1628461238606004224" target="_blank" rel="noopener">@AltcoinPsycho</a> <span class="lang">英</span> <span class="meta">139 赞 · 8.0 万浏览</span><span class="twnote">官宣前一天已在猜 Coinbase 要出 L2</span></span></td>
+<td><span class="na">未定位</span></td>
+<td><span class="mono">2023-08-21</span><div class="sub">friend.tech 带动链上活动；L：Base 链费用 10%峰 08-21</div></td>
+<td class="num"><span class="lag slow">179</span></td>
+<td class="num"><span class="mono">180</span> 天</td>
+<td><span class="mono">2024-12-06</span><div class="sub">Base 链日费用 7日均（L）</div></td>
+<td class="sub">第二波：2024-03 Dencun 后费用再起（L 25%峰 2024-03-24）</td></tr>
+<tr data-g="inscr">
+<td><b>BRC-20 铭文代币</b><div class="sub">用铭文实现的公平铸造代币</div><span class="chip g">铭文</span></td>
+<td><span class="mono">2023-03-08</span> <span class="chip t-onchain">链上直接发行（无预告）</span><div class="sub">domo 部署 ORDI 交易（M）</div><a class="sub" href="https://mempool.space/api/tx/b61b0172d95e266c18aea0c624db987e971a5d6d4ebc2aaed85da4642d635735" target="_blank" rel="noopener">源头链接</a></td>
+<td><span class="tw"><span class="mono">2023-03-18</span> <a href="https://x.com/i/status/1637014644425641985" target="_blank" rel="noopener">@0xWatell</a> <span class="lang">中</span> <span class="meta">154 赞</span><span class="twnote">中文早于英文高互动（michyexe 05-28）</span></span></td>
+<td><span class="sub">同左</span></td>
+<td><span class="mono">2023-05-10</span><div class="sub">相关代币市值 10 亿美元（M/P）</div></td>
+<td class="num"><span class="lag mid">63</span></td>
+<td class="num"><span class="mono">53</span> 天</td>
+<td><span class="mono">2023-12-06</span><div class="sub">币安 ORDI 成交（M）</div></td>
+<td class="sub"></td></tr>
+<tr data-g="meme">
+<td><b>PEPE</b><div class="sub">以太坊青蛙 meme</div><span class="chip g">Meme 币</span></td>
+<td><span class="mono">2023-04-14</span> <span class="chip t-onchain">链上直接发行（无预告）</span><div class="sub">匿名部署+官号同日发推（P）</div></td>
+<td><span class="tw"><span class="mono">2023-04-16</span> <a href="https://x.com/i/status/1647469978612842496" target="_blank" rel="noopener">@pepecoineth</a> <span class="lang">英</span> <span class="meta">141 赞 · 9.1 万浏览</span><span class="twnote">官方号</span></span></td>
+<td><span class="na">未定位</span></td>
+<td><span class="mono">2023-04-18</span><div class="sub">约 1 万持有人（P）</div></td>
+<td class="num"><span class="lag fast">4</span></td>
+<td class="num"><span class="mono">2</span> 天</td>
+<td><span class="mono">2023-05-05</span><div class="sub">价格高点（P 未给，按常见记载）</div></td>
+<td class="sub"></td></tr>
+<tr data-g="tool">
+<td><b>GMGN 交易终端</b><div class="sub">meme 交易终端+聪明钱跟单</div><span class="chip g">交易工具/发射台</span></td>
+<td><span class="mono">2023-06-01</span> <span class="chip t-official_x">官方/创始人 X 首发</span><div class="sub">2023-05 建 X 号、06 月成立（W：iq.wiki）；L：首日数据 2023-12-31</div><a class="sub" href="https://iq.wiki/wiki/gmgn" target="_blank" rel="noopener">源头链接</a></td>
+<td><span class="na">未定位</span></td>
+<td><span class="na">未定位</span></td>
+<td><span class="mono">2024-11-13</span><div class="sub">L：费用 10%峰 11-13、25%峰 11-17（W：两周交易量 +600%）</div></td>
+<td class="num"><span class="lag slow">531</span></td>
+<td class="num">—</td>
+<td><span class="mono">2025-01-24</span><div class="sub">日费用（L）</div></td>
+<td class="sub">P 未定位，这里补上</td></tr>
+<tr data-g="protocol">
+<td><b>friend.tech</b><div class="sub">买卖个人“钥匙”的社交币</div><span class="chip g">协议·玩法</span></td>
+<td><span class="mono">2023-08-10</span> <span class="chip t-official_x">官方/创始人 X 首发</span><div class="sub">产品上线（M：DefiLlama 首日数据同日）</div><a class="sub" href="https://api.llama.fi/protocol/friend.tech" target="_blank" rel="noopener">源头链接</a></td>
+<td><span class="tw"><span class="mono">2023-08-10</span> <a href="https://x.com/i/status/1689744520177651712" target="_blank" rel="noopener">@0xSunNFT</a> <span class="lang">中</span> <span class="meta">127 赞</span><span class="twnote">上线当天</span></span></td>
+<td><span class="sub">同左</span></td>
+<td><span class="mono">2023-08-19</span><div class="sub">交易规模放大（M）</div></td>
+<td class="num"><span class="lag fast">9</span></td>
+<td class="num"><span class="mono">9</span> 天</td>
+<td><span class="mono">2023-08-21</span><div class="sub">日费用（M）</div></td>
+<td class="sub">中文首条有流量推与上线同日（0xSunNFT 08-10）</td></tr>
+<tr data-g="inscr">
+<td><b>Bitcoin Runes</b><div class="sub">比特币 UTXO 代币协议</div><span class="chip g">铭文</span></td>
+<td><span class="mono">2023-09-25</span> <span class="chip t-code">代码仓库·技术规范</span><div class="sub">Rodarmor 博客提出构想（M）</div><a class="sub" href="https://rodarmor.com/blog/runes/" target="_blank" rel="noopener">源头链接</a></td>
+<td><span class="tw"><span class="mono">2023-09-25</span> <a href="https://x.com/i/status/1706438248606904382" target="_blank" rel="noopener">@rodarmor</a> <span class="lang">英</span> <span class="meta">916 赞 · 49.0 万浏览</span><span class="twnote">Ordinals 作者本人提出 Runes</span></span></td>
+<td><span class="tw"><span class="mono">2024-01-23</span> <a href="https://x.com/i/status/1749639096853745957" target="_blank" rel="noopener">@lilyanna_btc</a> <span class="lang">中</span> <span class="meta">269 赞</span></span></td>
+<td><span class="mono">2024-04-20</span><div class="sub">减半当天上线爆发（M）</div></td>
+<td class="num"><span class="lag slow">208</span></td>
+<td class="num"><span class="mono">208</span> 天</td>
+<td><span class="mono">2024-04-26</span><div class="sub">每日新刻符文数（M）</div></td>
+<td class="sub"></td></tr>
+<tr data-g="points">
+<td><b>Hyperliquid 积分→HYPE</b><div class="sub">永续 DEX 的交易积分空投</div><span class="chip g">积分·空投·交易所活动</span></td>
+<td><span class="mono">2023-11-01</span> <span class="chip t-official_doc">官方博客·公告·FAQ</span><div class="sub">积分活动开始（P，非 X 首帖）</div></td>
+<td><span class="tw"><span class="mono">2023-10-31</span> <a href="https://x.com/i/status/1719149038858317863" target="_blank" rel="noopener">@HyperliquidX</a> <span class="lang">英</span> <span class="meta">1,037 赞 · 73.7 万浏览</span><span class="twnote">官方公布积分计划，11-01 开始</span></span></td>
+<td><span class="na">未定位</span></td>
+<td><span class="mono">2023-12-26</span><div class="sub">我们回测：首个个人执行自述（CRITERIA_V2 回测）；中文大推广 2024-01-30</div></td>
+<td class="num"><span class="lag mid">55</span></td>
+<td class="num"><span class="mono">56</span> 天</td>
+<td><span class="mono">2024-11-29</span><div class="sub">HYPE 空投兑现（P）</div></td>
+<td class="sub">真正“大火”是空投兑现日，离源头 394 天</td></tr>
+<tr data-g="meme">
+<td><b>WIF（戴帽狗）</b><div class="sub">Solana 狗 meme</div><span class="chip g">Meme 币</span></td>
+<td><span class="mono">2023-11-20</span> <span class="chip t-onchain">链上直接发行（无预告）</span><div class="sub">匿名发行+官号（P）</div></td>
+<td><span class="na">未定位</span></td>
+<td><span class="na">未定位</span></td>
+<td><span class="mono">2023-12-20</span><div class="sub">形成 meme 热潮（P：12 月下旬）</div></td>
+<td class="num"><span class="lag mid">30</span></td>
+<td class="num">—</td>
+<td><span class="mono">2024-03-31</span><div class="sub">价格高点（常见记载）</div></td>
+<td class="sub"></td></tr>
+<tr data-g="points">
+<td><b>Blast 积分挖矿</b><div class="sub">存 ETH 拿积分的 L2</div><span class="chip g">积分·空投·交易所活动</span></td>
+<td><span class="mono">2023-11-21</span> <span class="chip t-official_x">官方/创始人 X 首发</span><div class="sub">Pacman 官宣+开放存款（P）</div></td>
+<td><span class="tw"><span class="mono">2023-11-21</span> <a href="https://x.com/i/status/1726950344499028374" target="_blank" rel="noopener">@gameofbitcoin</a> <span class="lang">英</span> <span class="meta">36 赞 · 0.3 万浏览</span><span class="twnote">上线次日已有积分教程；官方号本轮未返回</span></span></td>
+<td><span class="na">未定位</span></td>
+<td><span class="mono">2023-12-27</span><div class="sub">TVL 超 10 亿美元（P）</div></td>
+<td class="num"><span class="lag mid">36</span></td>
+<td class="num"><span class="mono">36</span> 天</td>
+<td><span class="mono">2024-06-26</span><div class="sub">空投（常见记载）</div></td>
+<td class="sub">我们回测：中文大推广与官宣同日（11-21），信息差几乎为 0</td></tr>
+<tr data-g="points">
+<td><b>Notcoin 点击挖矿</b><div class="sub">Telegram 点一点挖币</div><span class="chip g">积分·空投·交易所活动</span></td>
+<td><span class="mono">2023-11-25</span> <span class="chip t-ecosystem">生态内平台（Farcaster/TG）</span><div class="sub">Notcoin TG 频道（M）</div><a class="sub" href="https://t.me/notcoin/12" target="_blank" rel="noopener">源头链接</a></td>
+<td><span class="tw"><span class="mono">2023-11-20</span> <a href="https://x.com/i/status/1726701255790404089" target="_blank" rel="noopener">@0xdamx</a> <span class="lang">英</span> <span class="meta">15 赞 · 0.2 万浏览</span><span class="twnote">白皮书发布当天</span></span></td>
+<td><span class="tw"><span class="mono">2023-12-16</span> <a href="https://x.com/i/status/1735937821679243389" target="_blank" rel="noopener">@jzinvest_xyz</a> <span class="lang">中</span> <span class="meta">37 赞 · 1.6 万浏览</span><span class="twnote">同作者 12-28 那条 180 赞</span></span></td>
+<td><span class="mono">2024-01-09</span><div class="sub">数百万日活（P）</div></td>
+<td class="num"><span class="lag mid">45</span></td>
+<td class="num"><span class="mono">50</span> 天</td>
+<td><span class="mono">2024-06-02</span><div class="sub">币安 NOT 成交（M）</div></td>
+<td class="sub"></td></tr>
+<tr data-g="tool">
+<td><b>pump.fun 发币平台</b><div class="sub">一键发 meme 的曲线发射台</div><span class="chip g">交易工具/发射台</span></td>
+<td><span class="mono">2024-01-19</span> <span class="chip t-official_x">官方/创始人 X 首发</span><div class="sub">官号上线（P 写 01-10）</div><a class="sub" href="https://pump.fun/docs/bonding-curve" target="_blank" rel="noopener">源头链接</a></td>
+<td><span class="na">未定位</span></td>
+<td><span class="tw"><span class="mono">2024-01-29</span> <a href="https://x.com/i/status/1752017307227046389" target="_blank" rel="noopener">@ynonestop</a> <span class="lang">中</span> <span class="meta">102 赞</span></span></td>
+<td><span class="mono">2024-05-16</span><div class="sub">L：费用 7日均达首轮峰 10%；P 用 04-08 累计收入 520 万</div></td>
+<td class="num"><span class="lag slow">118</span></td>
+<td class="num">—</td>
+<td><span class="mono">2025-01-24</span><div class="sub">日费用（M/L）</div></td>
+<td class="sub"></td></tr>
+<tr data-g="protocol">
+<td><b>Farcaster Frames</b><div class="sub">在帖子里直接跑小程序</div><span class="chip g">协议·玩法</span></td>
+<td><span class="mono">2024-01-26</span> <span class="chip t-ecosystem">生态内平台（Farcaster/TG）</span><div class="sub">Warpcast 内首发（P）</div></td>
+<td><span class="tw"><span class="mono">2024-01-26</span> <a href="https://x.com/i/status/1750995837507756338" target="_blank" rel="noopener">@dwr</a> <span class="lang">英</span> <span class="meta">169 赞 · 4.5 万浏览</span><span class="twnote">Farcaster 创始人</span></span></td>
+<td><span class="na">未定位</span></td>
+<td><span class="mono">2024-02-05</span><div class="sub">日活约 10 倍（P）</div></td>
+<td class="num"><span class="lag fast">10</span></td>
+<td class="num"><span class="mono">10</span> 天</td>
+<td><span class="mono">2024-02-05</span><div class="sub">日活（P）</div></td>
+<td class="sub">源头不在 X</td></tr>
+<tr data-g="protocol">
+<td><b>ERC-404</b><div class="sub">代币与 NFT 混合标准</div><span class="chip g">协议·玩法</span></td>
+<td><span class="mono">2024-02-02</span> <span class="chip t-code">代码仓库·技术规范</span><div class="sub">GitHub 仓库（M）</div><a class="sub" href="https://github.com/0xacme/ERC404" target="_blank" rel="noopener">源头链接</a></td>
+<td><span class="tw"><span class="mono">2024-02-06</span> <a href="https://x.com/i/status/1754808508342583731" target="_blank" rel="noopener">@wangfeng_0128</a> <span class="lang">中</span> <span class="meta">208 赞</span><span class="twnote">与英文 0xQuit（863 赞）同一天</span></span></td>
+<td><span class="sub">同左</span></td>
+<td><span class="mono">2024-02-09</span><div class="sub">Pandora 成交（M）</div></td>
+<td class="num"><span class="lag fast">7</span></td>
+<td class="num"><span class="mono">3</span> 天</td>
+<td><span class="mono">2024-02-09</span><div class="sub">Pandora 成交（M）</div></td>
+<td class="sub">中英文有流量推同一天（02-06）</td></tr>
+<tr data-g="protocol">
+<td><b>Ethena USDe</b><div class="sub">合成美元+积分</div><span class="chip g">协议·玩法</span></td>
+<td><span class="mono">2024-02-19</span> <span class="chip t-official_x">官方/创始人 X 首发</span><div class="sub">官号公开上线（P）</div></td>
+<td><span class="tw"><span class="mono">2024-02-19</span> <a href="https://x.com/i/status/1759546726170636377" target="_blank" rel="noopener">@ethena</a> <span class="lang">英</span> <span class="meta">383 赞 · 9.9 万浏览</span><span class="twnote">官方开放存款教程</span></span></td>
+<td><span class="na">未定位</span></td>
+<td><span class="mono">2024-04-05</span><div class="sub">供应超 20 亿（P）</div></td>
+<td class="num"><span class="lag mid">46</span></td>
+<td class="num"><span class="mono">46</span> 天</td>
+<td><span class="mono">2024-04-05</span><div class="sub">供应（P）</div></td>
+<td class="sub">L：DefiLlama 2023-11 已有数据（Shard 活动），口径不同</td></tr>
+<tr data-g="meme">
+<td><b>BOME 预售玩法</b><div class="sub">艺术家公开预售再发币</div><span class="chip g">Meme 币</span></td>
+<td><span class="mono">2024-03-13</span> <span class="chip t-catalyst">大人物/机器人推文催化</span><div class="sub">Darkfarms1 个人推发起预售（P）</div></td>
+<td><span class="tw"><span class="mono">2024-03-14</span> <a href="https://x.com/i/status/1768114288940421142" target="_blank" rel="noopener">@SundayFundayLFG</a> <span class="lang">英</span> <span class="meta">211 赞 · 1.0 万浏览</span></span></td>
+<td><span class="tw"><span class="mono">2024-03-14</span> <a href="https://x.com/i/status/1768180746114703385" target="_blank" rel="noopener">@neso</a> <span class="lang">中</span> <span class="meta">185 赞 · 26.0 万浏览</span><span class="twnote">同日中文即大推广</span></span></td>
+<td><span class="mono">2024-03-16</span><div class="sub">上币安（P）</div></td>
+<td class="num"><span class="lag fast">3</span></td>
+<td class="num"><span class="mono">2</span> 天</td>
+<td><span class="mono">2024-03-16</span><div class="sub">上币安（P）</div></td>
+<td class="sub"></td></tr>
+<tr data-g="tool">
+<td><b>SunPump（TRON meme）</b><div class="sub">波场版 pump.fun</div><span class="chip g">交易工具/发射台</span></td>
+<td><span class="mono">2024-08-12</span> <span class="chip t-official_x">官方/创始人 X 首发</span><div class="sub">SUN.io/孙宇晨官宣（P）；L：首日数据 08-10</div></td>
+<td><span class="tw"><span class="mono">2024-08-13</span> <a href="https://x.com/i/status/1823358813262709232" target="_blank" rel="noopener">@HTX_Molly</a> <span class="lang">中</span> <span class="meta">42 赞 · 3.5 万浏览</span><span class="twnote">火币员工，上线当天</span></span></td>
+<td><span class="tw"><span class="mono">2024-08-13</span> <a href="https://x.com/i/status/1823358813262709232" target="_blank" rel="noopener">@HTX_Molly</a> <span class="lang">中</span> <span class="meta">42 赞 · 3.5 万浏览</span></span></td>
+<td><span class="mono">2024-08-20</span><div class="sub">L：费用 25%峰 08-20；P：08-21 单日费用超 pump.fun</div></td>
+<td class="num"><span class="lag fast">8</span></td>
+<td class="num"><span class="mono">7</span> 天</td>
+<td><span class="mono">2024-08-26</span><div class="sub">日费用（L）</div></td>
+<td class="sub"></td></tr>
+<tr data-g="meme">
+<td><b>GOAT / AI meme</b><div class="sub">AI 机器人带火的 meme</div><span class="chip g">Meme 币</span></td>
+<td><span class="mono">2024-10-10</span> <span class="chip t-catalyst">大人物/机器人推文催化</span><div class="sub">Truth Terminal（AI 账号）提及（P）</div></td>
+<td><span class="tw"><span class="mono">2024-10-11</span> <a href="https://x.com/i/status/1844541237719941252" target="_blank" rel="noopener">@BitmanTW</a> <span class="lang">英</span> <span class="meta">22 赞 · 1.6 万浏览</span></span></td>
+<td><span class="na">未定位</span></td>
+<td><span class="mono">2024-10-16</span><div class="sub">市值数亿美元（P）</div></td>
+<td class="num"><span class="lag fast">6</span></td>
+<td class="num"><span class="mono">5</span> 天</td>
+<td><span class="mono">2024-11-14</span><div class="sub">价格（常见记载）</div></td>
+<td class="sub"></td></tr>
+<tr data-g="tool">
+<td><b>Virtuals AI Agent</b><div class="sub">AI Agent 发币平台</div><span class="chip g">交易工具/发射台</span></td>
+<td><span class="mono">2024-10-15</span> <span class="chip t-official_x">官方/创始人 X 首发</span><div class="sub">Agent 发行平台启动（P）；L：首日数据 10-16</div><a class="sub" href="https://virtuals.substack.com/p/monthly-update-october-2024" target="_blank" rel="noopener">源头链接</a></td>
+<td><span class="tw"><span class="mono">2024-10-15</span> <a href="https://x.com/i/status/1846220545542529329" target="_blank" rel="noopener">@AISafetyMemes</a> <span class="lang">英</span> <span class="meta">13,048 赞</span><span class="twnote">AI agent 代币叙事</span></span></td>
+<td><span class="tw"><span class="mono">2024-10-27</span> <a href="https://x.com/i/status/1850400765153821087" target="_blank" rel="noopener">@connectfarm1</a> <span class="lang">中</span> <span class="meta">146 赞</span></span></td>
+<td><span class="mono">2024-11-29</span><div class="sub">L：费用 25%峰 11-29</div></td>
+<td class="num"><span class="lag mid">45</span></td>
+<td class="num"><span class="mono">45</span> 天</td>
+<td><span class="mono">2025-01-02</span><div class="sub">日费用（M）</div></td>
+<td class="sub"></td></tr>
+<tr data-g="tool">
+<td><b>Clanker</b><div class="sub">Farcaster 上 @ 机器人就能发币</div><span class="chip g">交易工具/发射台</span></td>
+<td><span class="mono">2024-11-08</span> <span class="chip t-ecosystem">生态内平台（Farcaster/TG）</span><div class="sub">Farcaster 机器人启动（P）；L：首日数据 11-08</div></td>
+<td><span class="na">未定位</span></td>
+<td><span class="tw"><span class="mono">2024-11-16</span> <a href="https://x.com/i/status/1857804366759284863" target="_blank" rel="noopener">@joezhoublack</a> <span class="lang">中</span> <span class="meta">122 赞 · 4.5 万浏览</span><span class="twnote">名字撞车，最早英文未定位</span></span></td>
+<td><span class="mono">2024-11-19</span><div class="sub">L：费用 10%峰 11-19；P：11-26 单日费用约 120 万</div></td>
+<td class="num"><span class="lag fast">11</span></td>
+<td class="num">—</td>
+<td><span class="mono">2024-12-03</span><div class="sub">L：首轮 25%峰（之后 2026 再起）</div></td>
+<td class="sub"></td></tr>
+<tr data-g="points">
+<td><b>Kaito Yaps（InfoFi）</b><div class="sub">发推攒积分换空投</div><span class="chip g">积分·空投·交易所活动</span></td>
+<td><span class="mono">2024-12-01</span> <span class="chip t-official_x">官方/创始人 X 首发</span><div class="sub">Yaps 上线（M：来源 FAQ）</div><a class="sub" href="https://faq.yaps.kaito.ai/yap-faqs" target="_blank" rel="noopener">源头链接</a></td>
+<td><span class="tw"><span class="mono">2024-12-16</span> <a href="https://x.com/i/status/1868664574678839669" target="_blank" rel="noopener">@AlexOnchain</a> <span class="lang">英</span> <span class="meta">967 赞</span></span></td>
+<td><span class="tw"><span class="mono">2024-12-26</span> <a href="https://x.com/i/status/1872089456217604432" target="_blank" rel="noopener">@starzq</a> <span class="lang">中</span> <span class="meta">169 赞</span></span></td>
+<td><span class="mono">2024-12-16</span><div class="sub">英文首条高互动（AlexOnchain 967 赞）</div></td>
+<td class="num"><span class="lag mid">15</span></td>
+<td class="num"><span class="mono">0</span> 天</td>
+<td><span class="mono">2025-02-21</span><div class="sub">KAITO 成交（M）</div></td>
+<td class="sub"></td></tr>
+<tr data-g="points">
+<td><b>币安 Alpha（平台）</b><div class="sub">币安钱包里的早期币专区</div><span class="chip g">积分·空投·交易所活动</span></td>
+<td><span class="mono">2024-12-17</span> <span class="chip t-official_doc">官方博客·公告·FAQ</span><div class="sub">币安官方公布平台（P）</div></td>
+<td><span class="tw"><span class="mono">2024-12-17</span> <a href="https://x.com/i/status/1868985690543071403" target="_blank" rel="noopener">@TheAlphaMaxi</a> <span class="lang">英</span> <span class="meta">151 赞 · 1.5 万浏览</span><span class="twnote">上线前一天已在讨论首批上什么币</span></span></td>
+<td><span class="tw"><span class="mono">2024-12-18</span> <a href="https://x.com/i/status/1869264192513155169" target="_blank" rel="noopener">@0xSunNFT</a> <span class="lang">中</span> <span class="meta">339 赞 · 22.7 万浏览</span><span class="twnote">上线次日即达中文大推广门槛</span></span></td>
+<td><span class="mono">2025-05-19</span><div class="sub">钱包交易量高峰（P）</div></td>
+<td class="num"><span class="lag slow">153</span></td>
+<td class="num"><span class="mono">153</span> 天</td>
+<td><span class="mono">2025-10-09</span><div class="sub">平台日费用（M）</div></td>
+<td class="sub">真正能赚的是 2025-04-25 积分规则，单列一行</td></tr>
+<tr data-g="meme">
+<td><b>TRUMP 官方 meme</b><div class="sub">特朗普本人发的 meme 币</div><span class="chip g">Meme 币</span></td>
+<td><span class="mono">2025-01-17</span> <span class="chip t-catalyst">大人物/机器人推文催化</span><div class="sub">特朗普本人发推（P）</div></td>
+<td><span class="tw"><span class="mono">2025-01-18</span> <a href="https://x.com/i/status/1880462943390953795" target="_blank" rel="noopener">@barkmeta</a> <span class="lang">英</span> <span class="meta">3,961 赞 · 48.6 万浏览</span><span class="twnote">发币次日全网同时爆</span></span></td>
+<td><span class="na">未定位</span></td>
+<td><span class="mono">2025-01-18</span><div class="sub">次日数十亿美元交易（P）</div></td>
+<td class="num"><span class="lag fast">1</span></td>
+<td class="num"><span class="mono">0</span> 天</td>
+<td><span class="mono">2025-01-19</span><div class="sub">价格（P）</div></td>
+<td class="sub"></td></tr>
+<tr data-g="tool">
+<td><b>Axiom 交易终端</b><div class="sub">YC 孵化的 Solana meme 终端</div><span class="chip g">交易工具/发射台</span></td>
+<td><span class="mono">2025-01-20</span> <span class="chip t-official_x">官方/创始人 X 首发</span><div class="sub">内测上线（L：首日数据 01-20）</div></td>
+<td><span class="tw"><span class="mono">2025-02-07</span> <a href="https://x.com/i/status/1887977747378479431" target="_blank" rel="noopener">@Hooked0nbitcoin</a> <span class="lang">英</span> <span class="meta">0 赞 · 0.0 万浏览</span><span class="twnote">内测期已有人发邀请链接（0 赞）</span></span></td>
+<td><span class="tw"><span class="mono">2025-03-31</span> @Siegfried90210 <span class="lang">中</span> <span class="meta">456 赞 · 17.9 万浏览</span><span class="twnote">中文第一个大推广（雷达样本）</span></span></td>
+<td><span class="mono">2025-02-15</span><div class="sub">L：费用 10%峰 02-15（与用户自己入场时间吻合）</div></td>
+<td class="num"><span class="lag mid">26</span></td>
+<td class="num"><span class="mono">8</span> 天</td>
+<td><span class="mono">2025-05-18</span><div class="sub">日费用 7日均（L）</div></td>
+<td class="sub">P 用 05-25 累计收入 1 亿当爆发日，那已接近峰值；中文大推广 03-31</td></tr>
+<tr data-g="tool">
+<td><b>Zora 内容币</b><div class="sub">每条内容自动成币</div><span class="chip g">交易工具/发射台</span></td>
+<td><span class="mono">2025-01-23</span> <span class="chip t-code">代码仓库·技术规范</span><div class="sub">Zora coins 代码提交（M）</div><a class="sub" href="https://github.com/ourzora/zora-protocol" target="_blank" rel="noopener">源头链接</a></td>
+<td><span class="na">未定位</span></td>
+<td><span class="na">未定位</span></td>
+<td><span class="mono">2025-07-22</span><div class="sub">L：Base App 带动，费用 25%峰</div></td>
+<td class="num"><span class="lag slow">180</span></td>
+<td class="num">—</td>
+<td><span class="mono">2025-08-01</span><div class="sub">日费用（L）</div></td>
+<td class="sub">2025-02 有过一次小火（M 峰 02-21）</td></tr>
+<tr data-g="meme">
+<td><b>BNB TST / four.meme</b><div class="sub">BNB Chain 教程视频意外带火的测试币</div><span class="chip g">Meme 币</span></td>
+<td><span class="mono">2025-02-06</span> <span class="chip t-official_x">官方/创始人 X 首发</span><div class="sub">BNB Chain 官方教程意外暴露（P）</div></td>
+<td><span class="tw"><span class="mono">2025-02-08</span> <a href="https://x.com/i/status/1888207940248646088" target="_blank" rel="noopener">@bull_bnb</a> <span class="lang">英</span> <span class="meta">504 赞</span></span></td>
+<td><span class="tw"><span class="mono">2025-02-09</span> <a href="https://x.com/i/status/1888522477745406172" target="_blank" rel="noopener">@BroLeon</a> <span class="lang">中</span> <span class="meta">159 赞</span></span></td>
+<td><span class="mono">2025-02-09</span><div class="sub">上币安前夜（P：02-10 上币安）</div></td>
+<td class="num"><span class="lag fast">3</span></td>
+<td class="num"><span class="mono">1</span> 天</td>
+<td><span class="mono">2025-03-21</span><div class="sub">four.meme 日费用（M）</div></td>
+<td class="sub"></td></tr>
+<tr data-g="meme">
+<td><b>CZ Broccoli</b><div class="sub">CZ 狗名 meme</div><span class="chip g">Meme 币</span></td>
+<td><span class="mono">2025-02-13</span> <span class="chip t-catalyst">大人物/机器人推文催化</span><div class="sub">CZ 发推（P）</div></td>
+<td><span class="tw"><span class="mono">2025-02-13</span> <a href="https://x.com/i/status/1890071433214038103" target="_blank" rel="noopener">@cz_binance</a> <span class="lang">英</span> <span class="meta">24,312 赞 · 686.0 万浏览</span><span class="twnote">CZ 发狗的故事</span></span></td>
+<td><span class="tw"><span class="mono">2025-02-14</span> <a href="https://x.com/i/status/1890209720318951770" target="_blank" rel="noopener">@KKaWSB</a> <span class="lang">中</span> <span class="meta">335 赞 · 8.2 万浏览</span><span class="twnote">次日中文大推广</span></span></td>
+<td><span class="mono">2025-02-13</span><div class="sub">当天抢购（P）</div></td>
+<td class="num"><span class="lag fast">0</span></td>
+<td class="num"><span class="mono">0</span> 天</td>
+<td><span class="mono">2025-02-14</span><div class="sub">价格（P）</div></td>
+<td class="sub"></td></tr>
+<tr data-g="points">
+<td><b>币安 Alpha 积分</b><div class="sub">刷 Alpha 交易量攒积分领空投</div><span class="chip g">积分·空投·交易所活动</span></td>
+<td><span class="mono">2025-04-25</span> <span class="chip t-official_doc">官方博客·公告·FAQ</span><div class="sub">币安 FAQ 发布积分规则（M）</div><a class="sub" href="https://www.binance.com/en/support/faq/detail/12e7f2e555704f9c8e852d1c1afb032a" target="_blank" rel="noopener">源头链接</a></td>
+<td><span class="tw"><span class="mono">2025-04-25</span> <a href="https://x.com/i/status/1915556689706934733" target="_blank" rel="noopener">@RK_Bitcoin</a> <span class="lang">中</span> <span class="meta">8 赞 · 1.7 万浏览</span><span class="twnote">规则发布当天中文就有教程；本轮查询限 04-30 前</span></span></td>
+<td><span class="tw"><span class="mono">2025-04-25</span> <a href="https://x.com/i/status/1915589359841272299" target="_blank" rel="noopener">@oooooyoung</a> <span class="lang">中</span> <span class="meta">22 赞 · 3.9 万浏览</span><span class="twnote">同日 Nazarick_eth 已 10.5 万浏览</span></span></td>
+<td><span class="mono">2025-05-19</span><div class="sub">交易规模高峰（P）</div></td>
+<td class="num"><span class="lag mid">24</span></td>
+<td class="num"><span class="mono">24</span> 天</td>
+<td><span class="mono">2025-10-09</span><div class="sub">平台日费用（M）</div></td>
+<td class="sub">用户拉群推 Alpha 就是这一波</td></tr>
+<tr data-g="tool">
+<td><b>LetsBONK.fun</b><div class="sub">BONK 社区版发射台</div><span class="chip g">交易工具/发射台</span></td>
+<td><span class="mono">2025-04-25</span> <span class="chip t-official_x">官方/创始人 X 首发</span><div class="sub">官号（P）；L：首日数据 05-04</div></td>
+<td><span class="na">未定位</span></td>
+<td><span class="na">未定位</span></td>
+<td><span class="mono">2025-07-07</span><div class="sub">P：7 月初部分指标超 pump.fun</div></td>
+<td class="num"><span class="lag mid">73</span></td>
+<td class="num">—</td>
+<td><span class="mono">2025-07-27</span><div class="sub">日费用 7日均（L）</div></td>
+<td class="sub"></td></tr>
+<tr data-g="tool">
+<td><b>Believe / Launchcoin</b><div class="sub">发推即发币</div><span class="chip g">交易工具/发射台</span></td>
+<td><span class="mono">2025-04-28</span> <span class="chip t-official_x">官方/创始人 X 首发</span><div class="sub">官号（P）；L：首日数据同日</div></td>
+<td><span class="na">未定位</span></td>
+<td><span class="tw"><span class="mono">2025-04-29</span> <a href="https://x.com/i/status/1917034947249951139" target="_blank" rel="noopener">@0xEdwin999</a> <span class="lang">中</span> <span class="meta">52 赞 · 6.8 万浏览</span><span class="twnote">名字撞车，最早英文未定位</span></span></td>
+<td><span class="mono">2025-05-14</span><div class="sub">LAUNCHCOIN 暴涨（P）</div></td>
+<td class="num"><span class="lag mid">16</span></td>
+<td class="num">—</td>
+<td><span class="mono">2025-05-19</span><div class="sub">日费用 7日均（L）</div></td>
+<td class="sub"></td></tr>
+<tr data-g="protocol">
+<td><b>Hyperliquid HIP-3</b><div class="sub">任何人质押 HYPE 就能开永续市场</div><span class="chip g">协议·玩法</span></td>
+<td><span class="mono">2025-05-01</span> <span class="chip t-code">代码仓库·技术规范</span><div class="sub">Hyperliquid SDK 代码先出现（M）；官方升级公告 2025-10-13（P）</div><a class="sub" href="https://github.com/hyperliquid-dex/hyperliquid-python-sdk" target="_blank" rel="noopener">源头链接</a></td>
+<td><span class="tw"><span class="mono">2025-06-11</span> <a href="https://x.com/i/status/1932911698517934310" target="_blank" rel="noopener">@0xmagnus</a> <span class="lang">英</span> <span class="meta">4 赞 · 0.0 万浏览</span></span></td>
+<td><span class="tw"><span class="mono">2025-06-27</span> <a href="https://x.com/i/status/1938571977100583214" target="_blank" rel="noopener">@AirN_619</a> <span class="lang">中</span> <span class="meta">451 赞 · 12.8 万浏览</span><span class="twnote">自称中文圈还没人聊；已到大推广门槛</span></span></td>
+<td><span class="mono">2025-10-16</span><div class="sub">已有显著交易（P）</div></td>
+<td class="num"><span class="lag slow">168</span></td>
+<td class="num"><span class="mono">127</span> 天</td>
+<td><span class="mono">2026-03-23</span><div class="sub">Trade[XYZ] 日费用（M）</div></td>
+<td class="sub">从代码算 168 天；从升级公告算 3 天</td></tr>
+<tr data-g="protocol">
+<td><b>x402 支付协议</b><div class="sub">AI Agent 按次付 USDC</div><span class="chip g">协议·玩法</span></td>
+<td><span class="mono">2025-05-06</span> <span class="chip t-official_doc">官方博客·公告·FAQ</span><div class="sub">Coinbase 开发者平台发布（M）</div><a class="sub" href="https://www.coinbase.com/developer-platform/discover/launches/x402" target="_blank" rel="noopener">源头链接</a></td>
+<td><span class="tw"><span class="mono">2025-05-06</span> <a href="https://x.com/i/status/1919823863271284834" target="_blank" rel="noopener">@brian_armstrong</a> <span class="lang">英</span> <span class="meta">882 赞</span><span class="twnote">Coinbase CEO 发布当天</span></span></td>
+<td><span class="tw"><span class="mono">2025-10-06</span> <a href="https://x.com/i/status/1975042893565079885" target="_blank" rel="noopener">@bonnazhu</a> <span class="lang">中</span> <span class="meta">209 赞</span><span class="twnote">中文晚了 5 个月</span></span></td>
+<td><span class="mono">2025-10-20</span><div class="sub">交易激增（P：10 月下旬）</div></td>
+<td class="num"><span class="lag slow">167</span></td>
+<td class="num"><span class="mono">167</span> 天</td>
+<td><span class="mono">2025-11-03</span><div class="sub">日结算量（M）</div></td>
+<td class="sub"></td></tr>
+<tr data-g="points">
+<td><b>pump 创作者分成</b><div class="sub">发币者拿交易手续费分成</div><span class="chip g">积分·空投·交易所活动</span></td>
+<td><span class="mono">2025-05-08</span> <span class="chip t-code">代码仓库·技术规范</span><div class="sub">pump-public-docs 提交（M）</div><a class="sub" href="https://github.com/pump-fun/pump-public-docs" target="_blank" rel="noopener">源头链接</a></td>
+<td><span class="na">未定位</span></td>
+<td><span class="na">未定位</span></td>
+<td><span class="mono">2025-08-01</span><div class="sub">分成上线后费用放大（M 峰前）</div></td>
+<td class="num"><span class="lag mid">85</span></td>
+<td class="num">—</td>
+<td><span class="mono">2025-08-13</span><div class="sub">平台费用（M）</div></td>
+<td class="sub">火起来日期为近似</td></tr>
+<tr data-g="meme">
+<td><b>币安人生（BNB meme）</b><div class="sub">中文 meme 在 BNB 链爆火</div><span class="chip g">Meme 币</span></td>
+<td><span class="mono">2025-10-04</span> <span class="chip t-onchain">链上直接发行（无预告）</span><div class="sub">four.meme 链上发行（P）</div></td>
+<td><span class="tw"><span class="mono">2025-10-04</span> <a href="https://x.com/i/status/1974485080233115650" target="_blank" rel="noopener">@jason_chen998</a> <span class="lang">中</span> <span class="meta">362 赞 · 62.1 万浏览</span><span class="twnote">玩笑帖，梗的出处</span></span></td>
+<td><span class="tw"><span class="mono">2025-10-04</span> <a href="https://x.com/i/status/1974489756164575458" target="_blank" rel="noopener">@heyibinance</a> <span class="lang">中</span> <span class="meta">1,729 赞 · 75.9 万浏览</span><span class="twnote">一姐回复“享币安人生”，当天即大推广</span></span></td>
+<td><span class="mono">2025-10-07</span><div class="sub">L：four.meme 费用 25%峰 10-07</div></td>
+<td class="num"><span class="lag fast">3</span></td>
+<td class="num"><span class="mono">3</span> 天</td>
+<td><span class="mono">2025-10-13</span><div class="sub">four.meme 日费用 7日均（L）</div></td>
+<td class="sub"></td></tr>
+<tr data-g="chain">
+<td><b>Robinhood Chain meme</b><div class="sub">Robinhood 自家链上的 meme 潮</div><span class="chip g">公链/L2 生态</span></td>
+<td><span class="mono">2026-06-10</span> <span class="chip t-official_doc">官方博客·公告·FAQ</span><div class="sub">L：链 DEX 首日数据 06-10；P：主网 07-01，07-08 CEO 发推催化</div><a class="sub" href="https://news.dropstab.com/research/robinhood-chain-dex-volume-vs-base" target="_blank" rel="noopener">源头链接</a></td>
+<td><span class="tw"><span class="mono">2026-07-01</span> <a href="https://x.com/i/status/2072425890466959718" target="_blank" rel="noopener">@slander_eth</a> <span class="lang">英</span> <span class="meta">37 赞 · 0.2 万浏览</span><span class="twnote">主网上线当天已有人吐槽 meme 太多</span></span></td>
+<td><span class="tw"><span class="mono">2026-07-09</span> <a href="https://x.com/i/status/2075124045151125600" target="_blank" rel="noopener">@ai_9684xtpa</a> <span class="lang">中</span> <span class="meta">145 赞 · 21.9 万浏览</span><span class="twnote">已到中文大推广门槛</span></span></td>
+<td><span class="mono">2026-07-10</span><div class="sub">L：DEX 量 10%峰 07-10；W：07-11/12 首轮峰约 8.8 亿/日</div></td>
+<td class="num"><span class="lag mid">30</span></td>
+<td class="num"><span class="mono">9</span> 天</td>
+<td><span class="mono">2026-07-12</span><div class="sub">DEX 日成交（W）</div></td>
+<td class="sub">之后 9 月还有更大一波（L 峰 09-07）</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="review">
+  <div class="sechead"><h2>你贴的 32 例分析，有没有用</h2>
+  <p class="prose"><b>有用，主结论站得住，但不能直接拿来当规则。</b>它和我们自己那 30 个案例的数据是独立做的，结论一致；问题出在几个日期口径和“只盯源头”这一步。</p></div>
+  <div class="verdicts">
+<div class="vbox good"><h3>站得住的部分</h3><ul>
+<li>“最早信号多来自官方、创始人和代码”，和我们独立做的 37 个案例一致：官方 X 加官方文档占 20 个。</li>
+<li>“不盯固定大 V”也对。本轮最早推里大 V 首发的很少，大 V 多是第二波。</li>
+<li>它自己承认有幸存者偏差、没有对照组，这一点诚实。</li></ul></div>
+<div class="vbox bad"><h3>不能直接用的部分</h3><ul>
+<li>没有一条推文链接，所有日期都没法复核。</li>
+<li>它算的是“首信号到爆发”。你赚钱靠的是“英文起热到中文大推广”这段，它没算。</li>
+<li>口径不一：Axiom 用累计 1 亿当爆发，那时已接近峰值（DefiLlama 2 月中就过了 10% 峰值）；币安 Alpha 用平台上线日，没分出 4 月的积分规则；pump.fun 用累计收入；Polymarket 的“4 年”混进了 2020 年大选那一波。</li>
+<li>源头太多，“只盯源头”每天会有几十条公告，必须先用量能层过滤。</li></ul></div>
+<div class="vbox"><h3>怎么用它</h3><ul>
+<li>源头负责发现：每天看上面那 6 类来源，列出“新机制”。</li>
+<li>名单负责确认有人在做：有流量的个人号亲测自述。</li>
+<li>量能负责确认真的火了：DefiLlama 起量。三层齐了才动手，和我们的前十排序是同一套。</li></ul></div>
+  </div>
+</section>
+
+<footer class="foot">
+<p>数据：DefiLlama 费用和成交接口（“火起来”= 7 日均值首次到首轮峰值的 10%，个别案例按文中证据修正）；X 用一个账号、限速搜索，按日期窗口找最早推文，本轮已调用 41 次、遇到 429 共 0 次；其余为官方公告和文档。</p>
+<p>局限：X 搜索不保证返回全网第一条；“火起来”有一部分是人工按证据定的；样本都是火过的玩法，没有失败对照组。前十窗口为 2026-10-11 到 11-11，不构成投资建议。</p>
+</footer>
+</div>
+<div id="timing-tip" hidden></div>
+</div>
+</section>
+
+<section class="tab" id="t-sources">
+<div class="intro"><p>每天跑完机会卡后，回头翻过去的 X 推文：<b>谁比雷达早说中了同一件事</b>（只算卡片出现前 7 天内、和卡片说的是同一个活动或项目的推文），这些人之间<b>谁和谁互相互动</b>，以及他们帖子里出现过的<b>群链接</b>。用来决定该多关注谁、找同行小群。</p>
+<p>注意：早说中的人里有不少是项目方请来带节奏的推广号（同一天一批人发同一个项目），分数高不等于判断力强；只命中 1 次的标了「低置信」。进群前先问四件事：怎么进、谁在说话、喊单能不能事后核对、群主靠什么赚钱。</p></div>
+<div class="stats" id="srcStats"></div>
+<div id="srcBody"></div>
+</section>
+
+</main>
+<script src="./timeline.js?v=202612150927"></script>
+<script src="./app.js?v=202612150927"></script>
+</body>
+</html>
