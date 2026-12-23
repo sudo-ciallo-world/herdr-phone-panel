@@ -1,5 +1,5 @@
 // README screenshots: real panel UI on top of the mock Herdr pipe, invented sessions only.
-// Usage: node probe/readme-screenshots.mjs   (uses the already running CDP browser, background context)
+// Usage: node probe/readme-screenshots.mjs [en|zh]   (uses the already running CDP browser, background context)
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -7,7 +7,8 @@ import { startTestPanel } from '../test/helpers.mjs';
 import { waitForAsync, sleep } from '../test/live-helpers.mjs';
 import { mobilePage } from './cdp-client.mjs';
 
-const OUT = 'docs/images';
+const LANG = process.argv[2] === 'zh' ? 'zh' : 'en';
+const OUT = `docs/images/${LANG}`;
 const e = '\x1b[';
 const c = (code, text) => `${e}${code}m${text}${e}0m`;
 
@@ -62,7 +63,7 @@ const herdrConfigPath = path.join(configDir, 'config.toml');
 fs.writeFileSync(herdrConfigPath, ['[ui.sidebar.agents.rows_by_agent]', ...Object.entries(COLORS).map(([agent, fg]) =>
   `${agent} = [["state_icon", { token = "agent", fg = "${fg}", bold = true, dim = false }, { token = "workspace", fg = "#89b4fa", bold = false, dim = false }], [{ token = "pane", fg = "#f9e2af", bold = false, dim = false }]]`)].join('\n'));
 
-const f = await startTestPanel({ label: 'readme-shots', herdrConfigPath });
+const f = await startTestPanel({ label: 'readme-shots', language: LANG, herdrConfigPath });
 const snap = f.mock.snapshot;
 const names = [...new Set(SESSIONS.map((s) => s[0]))];
 const workspace = (label) => `w${names.indexOf(label) + 1}`;
@@ -102,6 +103,7 @@ try {
   await waitForAsync(() => evaluate(`document.getElementById('pane-view').innerText.includes('Apple Pay now shows')`), 10000, 'terminal', 100);
   await sleep(800);
   await shot('terminal');
+  console.log('chinese left', await evaluate(`(document.body.innerText.match(/[^\\n]*[\\u3400-\\u9fff][^\\n]*/g) ?? []).join(' | ')`));
   console.log('errors', await evaluate('JSON.stringify(window.__errors)'));
 } finally {
   await browser?.close();
