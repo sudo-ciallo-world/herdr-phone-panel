@@ -104,7 +104,12 @@ function routeLabel(pathname) {
   return 'static';
 }
 
-function serveStatic(res, config, pathname) {
+export function pageLanguage(setting, acceptLanguage = '') {
+  if (setting === 'en' || setting === 'zh') return setting;
+  return /^\s*zh\b/i.test(acceptLanguage) || !acceptLanguage ? 'zh' : 'en';
+}
+
+function serveStatic(res, config, pathname, acceptLanguage) {
   const rel = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
   const full = path.resolve(config.publicDir, rel);
   if (!full.startsWith(path.resolve(config.publicDir))) {
@@ -115,6 +120,10 @@ function serveStatic(res, config, pathname) {
     if (err) {
       sendJson(res, 404, { error: 'not_found' });
       return;
+    }
+    if (path.extname(full) === '.html' && pageLanguage(config.language, acceptLanguage) === 'en') {
+      data = data.toString('utf8').replace('<html lang="zh-CN">', '<html lang="en">')
+        .replace('</title>', '</title>\n    <script src="/i18n-en.js"></script>');
     }
     res.writeHead(200, {
       'Content-Type': MIME[path.extname(full).toLowerCase()] ?? 'application/octet-stream',
@@ -381,7 +390,7 @@ export function createPanelServer(config, {
       }
       if (pathname.startsWith('/api/')) return sendJson(res, 404, { error: 'not_found' });
 
-      return serveStatic(res, config, pathname);
+      return serveStatic(res, config, pathname, req.headers['accept-language']);
     } catch (err) {
       logger.error('request failed', { route, name: err.name });
       if (!res.headersSent) sendJson(res, 500, { error: 'internal_error' });

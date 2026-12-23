@@ -12,12 +12,13 @@ export const TEST_TOKEN = 'test-token-0123456789abcdef';
 
 export async function startTestPanel({
   label = 'test', token = TEST_TOKEN, level = 'debug', pollMs = 400, remoteMachineIds = [],
-  remoteRunner, remoteOrderRunner, remoteUploadRunner, remoteHistoryRunner, herdrConfigPath, sessionRunner,
+  remoteRunner, remoteOrderRunner, remoteUploadRunner, remoteHistoryRunner, herdrConfigPath, sessionRunner, language = 'zh',
 } = {}) {
   const mock = await createMockHerdr({ label });
   const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), `herdr-panel-${label}-`));
   const config = loadConfig({
     PANEL_HOSTS: '127.0.0.1',
+    PANEL_LANGUAGE: language,
     PANEL_PORT: '0',
     PANEL_TOKEN: token,
     PANEL_STATE_DIR: stateDir,

@@ -89,6 +89,8 @@ export function loadConfig(env = process.env, { root = ROOT } = {}) {
     allowedClientIps: toClientList(env.PANEL_ALLOWED_CLIENT_IPS ?? fileConfig.allowedClientIps),
     proxyHosts: fileConfig.proxyHosts ?? [],
     publicUrl: fileConfig.publicUrl ?? '',
+    // 'en', 'zh' or 'auto' (follow the browser: Chinese for zh-*, otherwise English)
+    language: ['en', 'zh'].includes(env.PANEL_LANGUAGE ?? fileConfig.language) ? (env.PANEL_LANGUAGE ?? fileConfig.language) : 'auto',
     pushPollMs: 5000,
     port: toPositiveInt(env.PANEL_PORT ?? fileConfig.port, 8787, { min: 0, max: 65535 }),
     // Tailscale address used by default when the operator opts in via panel.config.json.
