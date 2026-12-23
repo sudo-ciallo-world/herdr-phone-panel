@@ -8,8 +8,8 @@ import { fileURLToPath } from 'node:url';
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const PUBLIC_DIR = path.join(ROOT, 'public');
 
-export const DEFAULT_HERDR_PIPE =
-  '\\\\.\\pipe\\C:\\Users\\user\\AppData\\Roaming\\herdr\\herdr.sock';
+export const DEFAULT_HERDR_PIPE = `\\\\.\\pipe\\${path.join(
+  process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'), 'herdr', 'herdr.sock')}`;
 
 function readJsonIfExists(file) {
   try {

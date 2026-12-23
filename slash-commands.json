@@ -1,0 +1,427 @@
+{
+  "$comment": "Slash-command palette for the phone composer. Defaults were extracted from the installed CLI binaries; edit freely — the server re-reads this file on change.",
+  "default": [
+    {
+      "cmd": "/resume",
+      "desc": "恢复 / 切换历史会话"
+    },
+    {
+      "cmd": "/new",
+      "desc": "开新会话（清空上下文）"
+    },
+    {
+      "cmd": "/clear",
+      "desc": "清空上下文 / 清屏"
+    },
+    {
+      "cmd": "/compact",
+      "desc": "压缩上下文"
+    },
+    {
+      "cmd": "/model",
+      "desc": "切换模型"
+    },
+    {
+      "cmd": "/help",
+      "desc": "帮助"
+    },
+    {
+      "cmd": "/status",
+      "desc": "显示状态"
+    },
+    {
+      "cmd": "/quit",
+      "desc": "退出"
+    }
+  ],
+  "harnesses": {
+    "codex": [
+      {
+        "cmd": "/resume",
+        "desc": "恢复 / 切换历史会话"
+      },
+      {
+        "cmd": "/new",
+        "desc": "开新会话（清空上下文）"
+      },
+      {
+        "cmd": "/model",
+        "desc": "切换模型"
+      },
+      {
+        "cmd": "/plan",
+        "desc": "进入计划模式（不一定弹出菜单）"
+      },
+      {
+        "cmd": "/diff",
+        "desc": "查看改动"
+      },
+      {
+        "cmd": "/review",
+        "desc": "代码审查"
+      },
+      {
+        "cmd": "/compact",
+        "desc": "压缩上下文"
+      },
+      {
+        "cmd": "/init",
+        "desc": "生成项目说明文件"
+      },
+      {
+        "cmd": "/status",
+        "desc": "显示状态"
+      },
+      {
+        "cmd": "/permissions",
+        "desc": "权限设置"
+      },
+      {
+        "cmd": "/mcp",
+        "desc": "管理 MCP 服务器"
+      },
+      {
+        "cmd": "/hooks",
+        "desc": "管理 hooks"
+      },
+      {
+        "cmd": "/skills",
+        "desc": "管理 skills"
+      },
+      {
+        "cmd": "/tools",
+        "desc": "管理工具"
+      },
+      {
+        "cmd": "/image",
+        "desc": "插入图片"
+      },
+      {
+        "cmd": "/copy",
+        "desc": "复制"
+      },
+      {
+        "cmd": "/paste",
+        "desc": "粘贴"
+      },
+      {
+        "cmd": "/update",
+        "desc": "更新 CLI"
+      },
+      {
+        "cmd": "/logout",
+        "desc": "退出登录"
+      },
+      {
+        "cmd": "/quit",
+        "desc": "退出"
+      },
+      {
+        "cmd": "/help",
+        "desc": "帮助"
+      }
+    ],
+    "claude": [
+      {
+        "cmd": "/resume",
+        "desc": "恢复 / 切换历史会话"
+      },
+      {
+        "cmd": "/new",
+        "desc": "开新会话（清空上下文）"
+      },
+      {
+        "cmd": "/clear",
+        "desc": "清空上下文 / 清屏"
+      },
+      {
+        "cmd": "/compact",
+        "desc": "压缩上下文"
+      },
+      {
+        "cmd": "/model",
+        "desc": "切换模型"
+      },
+      {
+        "cmd": "/config",
+        "desc": "打开配置"
+      },
+      {
+        "cmd": "/status",
+        "desc": "显示状态"
+      },
+      {
+        "cmd": "/cost",
+        "desc": "显示用量与花费"
+      },
+      {
+        "cmd": "/permissions",
+        "desc": "权限设置"
+      },
+      {
+        "cmd": "/mcp",
+        "desc": "管理 MCP 服务器"
+      },
+      {
+        "cmd": "/memory",
+        "desc": "管理记忆 / 规则"
+      },
+      {
+        "cmd": "/hooks",
+        "desc": "管理 hooks"
+      },
+      {
+        "cmd": "/skills",
+        "desc": "管理 skills"
+      },
+      {
+        "cmd": "/agents",
+        "desc": "管理子 agent"
+      },
+      {
+        "cmd": "/add-dir",
+        "desc": "添加工作目录"
+      },
+      {
+        "cmd": "/init",
+        "desc": "生成项目说明文件"
+      },
+      {
+        "cmd": "/review",
+        "desc": "代码审查"
+      },
+      {
+        "cmd": "/diff",
+        "desc": "查看改动"
+      },
+      {
+        "cmd": "/rewind",
+        "desc": "回退到之前的检查点"
+      },
+      {
+        "cmd": "/plan",
+        "desc": "计划模式"
+      },
+      {
+        "cmd": "/export",
+        "desc": "导出会话"
+      },
+      {
+        "cmd": "/share",
+        "desc": "分享会话"
+      },
+      {
+        "cmd": "/theme",
+        "desc": "切换主题"
+      },
+      {
+        "cmd": "/statusline",
+        "desc": "状态栏设置"
+      },
+      {
+        "cmd": "/vim",
+        "desc": ""
+      },
+      {
+        "cmd": "/keymap",
+        "desc": "快捷键设置"
+      },
+      {
+        "cmd": "/login",
+        "desc": "登录"
+      },
+      {
+        "cmd": "/logout",
+        "desc": "退出登录"
+      },
+      {
+        "cmd": "/help",
+        "desc": "帮助"
+      }
+    ],
+    "pi": [
+      {
+        "cmd": "/resume",
+        "desc": "恢复 / 切换历史会话"
+      },
+      {
+        "cmd": "/new",
+        "desc": "开新会话（清空上下文）"
+      },
+      {
+        "cmd": "/compact",
+        "desc": "压缩上下文"
+      },
+      {
+        "cmd": "/model",
+        "desc": "切换模型"
+      },
+      {
+        "cmd": "/session",
+        "desc": "当前会话信息"
+      },
+      {
+        "cmd": "/tree",
+        "desc": "浏览会话树"
+      },
+      {
+        "cmd": "/fork",
+        "desc": "从某条消息创建新会话"
+      },
+      {
+        "cmd": "/clone",
+        "desc": "复制当前分支为新会话"
+      },
+      {
+        "cmd": "/name",
+        "desc": "重命名当前会话"
+      },
+      {
+        "cmd": "/export",
+        "desc": "导出会话"
+      },
+      {
+        "cmd": "/share",
+        "desc": "分享会话"
+      },
+      {
+        "cmd": "/skills",
+        "desc": "管理 skills"
+      },
+      {
+        "cmd": "/settings",
+        "desc": "打开设置"
+      },
+      {
+        "cmd": "/permissions",
+        "desc": "权限设置"
+      },
+      {
+        "cmd": "/trust",
+        "desc": "信任当前项目"
+      },
+      {
+        "cmd": "/version",
+        "desc": "版本信息"
+      },
+      {
+        "cmd": "/login",
+        "desc": "登录"
+      },
+      {
+        "cmd": "/logout",
+        "desc": "退出登录"
+      },
+      {
+        "cmd": "/quit",
+        "desc": "退出"
+      },
+      {
+        "cmd": "/help",
+        "desc": "帮助"
+      }
+    ],
+    "omp": [
+      {
+        "cmd": "/switch",
+        "desc": "切换当前会话模型"
+      },
+      {
+        "cmd": "/resume",
+        "desc": "恢复 / 切换历史会话"
+      },
+      {
+        "cmd": "/new",
+        "desc": "开新会话（清空上下文）"
+      },
+      {
+        "cmd": "/clear",
+        "desc": "清空上下文 / 清屏"
+      },
+      {
+        "cmd": "/compact",
+        "desc": "压缩上下文"
+      },
+      {
+        "cmd": "/model",
+        "desc": "管理模型角色"
+      },
+      {
+        "cmd": "/plan",
+        "desc": "计划模式"
+      },
+      {
+        "cmd": "/review",
+        "desc": "代码审查"
+      },
+      {
+        "cmd": "/diff",
+        "desc": "查看改动"
+      },
+      {
+        "cmd": "/mcp",
+        "desc": "管理 MCP 服务器"
+      },
+      {
+        "cmd": "/memory",
+        "desc": "管理记忆 / 规则"
+      },
+      {
+        "cmd": "/hooks",
+        "desc": "管理 hooks"
+      },
+      {
+        "cmd": "/skills",
+        "desc": "管理 skills"
+      },
+      {
+        "cmd": "/tools",
+        "desc": "管理工具"
+      },
+      {
+        "cmd": "/permissions",
+        "desc": "权限设置"
+      },
+      {
+        "cmd": "/settings",
+        "desc": "打开设置"
+      },
+      {
+        "cmd": "/session",
+        "desc": "当前会话信息"
+      },
+      {
+        "cmd": "/export",
+        "desc": "导出会话"
+      },
+      {
+        "cmd": "/share",
+        "desc": "分享会话"
+      },
+      {
+        "cmd": "/image",
+        "desc": "插入图片"
+      },
+      {
+        "cmd": "/queue",
+        "desc": "给已有会话排队消息"
+      },
+      {
+        "cmd": "/login",
+        "desc": "登录"
+      },
+      {
+        "cmd": "/logout",
+        "desc": "退出登录"
+      },
+      {
+        "cmd": "/quit",
+        "desc": "退出"
+      },
+      {
+        "cmd": "/help",
+        "desc": "帮助"
+      }
+    ]
+  }
+}

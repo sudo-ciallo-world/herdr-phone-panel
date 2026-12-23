@@ -1,0 +1,25 @@
+PS C:probe
+\cwd> agy
+
+      ▄▀▀▄
+     ▀▀▀▀▀▀
+    ▀▀▀▀▀▀▀▀
+   ▄▀▀    ▀▀▄
+  ▄▀▀      ▀▀▄
+
+  Antigravity CLI 1.5.17
+  user@example.com (Google AI Pro)
+  Gemini 4 Carbon (Medium)
+  ~/probe/cwd
+
+> /model
+  ⎿  Exited /model command
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+> /model
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+> /model  Set a model, or run a single prompt on another model
+
+  ↑/↓ Navigate · enter Select · tab Complete
+~/probe/cwd · Gemini 4
+user (Pro) · 5h 19% (3h16m) · 周 10% (5d4h) · 49f1eec1

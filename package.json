@@ -2,6 +2,7 @@
   "name": "herdr-phone-panel",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Mobile-first read/write panel for Herdr, driving the Windows named-pipe socket API from a phone browser over Tailscale or an SSH tunnel.",
   "engines": {

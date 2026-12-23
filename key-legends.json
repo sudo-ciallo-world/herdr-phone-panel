@@ -1,0 +1,88 @@
+{
+  "$comment": [
+    "Per-harness meaning of the keys the phone can send. `submitKey` is the key that actually submits a prompt for that harness;",
+    "the phone shows it as a highlighted 提交 button. Descriptions come from each CLI's own docs or config; where a CLI stores",
+    "keybindings on this machine (codex: ~/.codex/config.toml, pi/omp: keybindings.json) the server reads them at request time and",
+    "overrides this file, so a rebind shows up on the phone without editing this file."
+  ],
+  "sources": {
+    "pi": "pi 自带文档 docs/keybindings.md（安装包内）",
+    "omp": "omp 由 pi 派生（二进制里含 cycle_thinking / shift+tab）",
+    "codex": "本机 ~/.codex/config.toml 的 [tui.keymap.*] + codex 二进制里的 approval_mode/shift+tab",
+    "claude": "Claude Code 默认快捷键",
+    "default": "跨 harness 的通用含义"
+  },
+  "default": {
+    "submitKey": "enter",
+    "keys": [
+      { "key": "enter", "label": "Enter", "desc": "提交", "row": true },
+      { "key": "esc", "label": "Esc", "desc": "中断当前动作", "row": true },
+      { "key": "ctrl+c", "label": "Ctrl-C", "desc": "清空输入 / 退出", "row": true },
+      { "key": "backspace", "label": "⌫", "desc": "退格", "row": true },
+      { "key": "tab", "label": "Tab", "desc": "补全", "row": true },
+      { "key": "shift+tab", "label": "⇧Tab", "desc": "切换模式 / 档位", "row": true },
+      { "key": "up", "label": "↑菜单", "desc": "上移选择（也可翻输入历史）", "row": true },
+      { "key": "down", "label": "↓菜单", "desc": "下移选择", "row": true },
+      { "key": "left", "label": "←", "desc": "光标左移", "row": false },
+      { "key": "right", "label": "→", "desc": "光标右移", "row": false }
+    ]
+  },
+  "harnesses": {
+    "pi": {
+      "submitKey": "enter",
+      "keys": [
+        { "key": "enter", "label": "Enter", "desc": "提交输入" },
+        { "key": "tab", "label": "Tab", "desc": "Tab 补全" },
+        { "key": "shift+tab", "label": "⇧Tab", "desc": "切换思考等级（推理档位）", "row": true, "accent": true },
+        { "key": "esc", "label": "Esc", "desc": "中断当前回复 / 取消选择" },
+        { "key": "ctrl+c", "label": "Ctrl-C", "desc": "先清空输入，再按一次退出" },
+        { "key": "up", "label": "↑菜单", "desc": "上移光标 / 在顶部翻历史" },
+        { "key": "down", "label": "↓菜单", "desc": "下移光标 / 在底部翻历史" },
+        { "key": "ctrl+o", "label": "Ctrl-O", "desc": "展开 / 折叠工具输出", "row": true },
+        { "key": "ctrl+t", "label": "Ctrl-T", "desc": "折叠 / 展开思考内容", "row": false },
+        { "key": "ctrl+l", "label": "Ctrl-L", "desc": "打开模型选择器", "row": false },
+        { "key": "ctrl+p", "label": "Ctrl-P", "desc": "切换到下一个模型", "row": false }
+      ]
+    },
+    "omp": {
+      "submitKey": "enter",
+      "keys": [
+        { "key": "enter", "label": "Enter", "desc": "提交输入" },
+        { "key": "shift+tab", "label": "⇧Tab", "desc": "切换思考等级（推理档位）", "row": true, "accent": true },
+        { "key": "tab", "label": "Tab", "desc": "Tab 补全" },
+        { "key": "esc", "label": "Esc", "desc": "中断当前回复 / 取消选择" },
+        { "key": "ctrl+c", "label": "Ctrl-C", "desc": "先清空输入，再按一次退出" },
+        { "key": "ctrl+o", "label": "Ctrl-O", "desc": "展开 / 折叠工具输出", "row": true }
+      ]
+    },
+    "codex": {
+      "submitKey": "ctrl+shift+enter",
+      "keys": [
+        {
+          "key": "enter",
+          "label": "Enter",
+          "desc": "换行（本机 Codex 把提交改成了 Ctrl+Shift+Enter）",
+          "row": true
+        },
+        { "key": "ctrl+shift+enter", "label": "提交", "desc": "提交这条输入", "row": true, "submit": true },
+        { "key": "esc", "label": "Esc", "desc": "中断当前回合 / 关闭弹窗" },
+        { "key": "ctrl+c", "label": "Ctrl-C", "desc": "取消输入 / 退出 Codex" },
+        { "key": "shift+tab", "label": "⇧Tab", "desc": "切换审批模式（approval mode）", "row": false },
+        { "key": "tab", "label": "Tab", "desc": "补全", "row": false }
+      ]
+    },
+    "claude": {
+      "submitKey": "enter",
+      "keys": [
+        { "key": "enter", "label": "Enter", "desc": "提交输入" },
+        { "key": "shift+enter", "label": "⇧Enter", "desc": "换行", "row": false },
+        { "key": "esc", "label": "Esc", "desc": "打断回复（连按两次回退到之前的位置）", "row": true },
+        { "key": "ctrl+c", "label": "Ctrl-C", "desc": "清空当前输入（连按两次退出）" },
+        { "key": "shift+tab", "label": "⇧Tab", "desc": "切换权限模式：默认 / 自动接受 / 计划", "row": true, "accent": true },
+        { "key": "tab", "label": "Tab", "desc": "补全文件路径 / 命令" },
+        { "key": "ctrl+o", "label": "Ctrl-O", "desc": "展开 / 折叠详细输出", "row": true },
+        { "key": "ctrl+t", "label": "Ctrl-T", "desc": "显示待办列表", "row": false }
+      ]
+    }
+  }
+}
