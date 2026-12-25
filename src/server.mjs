@@ -1,6 +1,7 @@
 // Herdr phone panel: HTTP + SSE server in front of the Herdr named-pipe API.
 import fs from 'node:fs';
 import http from 'node:http';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadConfig } from './config.mjs';
@@ -12,6 +13,13 @@ import { SessionWatcher } from './snapshot.mjs';
 import { createRoutes } from './routes.mjs';
 import { RemoteMachines, isRemotePane } from './remote-machines.mjs';
 import { PushManager, handlePush } from './push.mjs';
+
+// Task Scheduler starts tasks below normal priority, which starves the panel when the CPU is full.
+try {
+  os.setPriority(os.constants.priority.PRIORITY_NORMAL);
+} catch {
+  /* keep the inherited priority */
+}
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
