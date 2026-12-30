@@ -163,7 +163,8 @@ export function createPanelServer(config, {
   const remotes = new RemoteMachines({ ids: config.remoteMachineIds, executable: config.herdrExecutable,
     colorMap, logger, runner: remoteRunner, orderRunner: remoteOrderRunner, uploadRunner: remoteUploadRunner,
     historyRunner: remoteHistoryRunner, closeRunner: remoteCloseRunner });
-  const watcher = new SessionWatcher({ pipe, logger, colorMap, pollMs: config.sessionPollMs, remotes, refreshStyles: desktopStyle.refresh });
+  const watcher = new SessionWatcher({ pipe, logger, colorMap, pollMs: config.sessionPollMs, remotes, refreshStyles: desktopStyle.refresh,
+    statusEndpoint: config.herdrPipe });
   const routes = createRoutes({ config, pipe, watcher, colorMap, logger, auth, nativeSubmit, remotes, sessionRunner });
   const push = new PushManager(config, { logger, ...pushOptions });
 

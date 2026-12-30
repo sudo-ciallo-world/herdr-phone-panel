@@ -1,6 +1,7 @@
 // Reads Herdr's session.snapshot and turns it into the panel's view model.
 // Read-only: this module never calls a focus/scroll/mutating Herdr method.
 import { harnessColor, harnessLabel, desktopRows, ALLOWED_TOKEN_KEY } from './harness-colors.mjs';
+import { followStatus } from './status-feed.mjs';
 
 export { ALLOWED_METHODS } from './allowlist.mjs';
 
@@ -284,14 +285,21 @@ export class SessionWatcher {
   #resubscribeTimer = null;
   #remotes;
   #refreshStyles;
+  #statusEndpoint;
+  #stopStatus;
+  #covered = new Set();
+  #desired = new Set();
+  #directKey = '';
+  #refreshTimer;
 
-  constructor({ pipe, logger, colorMap, pollMs = 2500, remotes = null, refreshStyles = () => {} }) {
+  constructor({ pipe, logger, colorMap, pollMs = 2500, remotes = null, refreshStyles = () => {}, statusEndpoint }) {
     this.#pipe = pipe;
     this.#logger = logger;
     this.#colorMap = colorMap;
     this.#pollMs = pollMs;
     this.#remotes = remotes;
     this.#refreshStyles = refreshStyles;
+    this.#statusEndpoint = statusEndpoint;
     this.#remotes?.onChange(() => this.#emit('session'));
   }
 
@@ -361,8 +369,13 @@ export class SessionWatcher {
   stop() {
     clearInterval(this.#timer);
     clearTimeout(this.#resubscribeTimer);
-    clearTimeout(this.#scheduleRefresh.timer);
-    this.#scheduleRefresh.timer = null;
+    clearTimeout(this.#refreshTimer);
+    this.#refreshTimer = null;
+    this.#stopStatus?.();
+    this.#stopStatus = undefined;
+    this.#covered.clear();
+    this.#desired.clear();
+    this.#directKey = '';
     this.#timer = null;
     this.#subscription?.close();
     this.#subscription = null;
@@ -395,9 +408,8 @@ export class SessionWatcher {
     }
   }
 
-  #ensureSubscription() {
-    if (this.#subscription) return;
-    const structural = [
+  #structural() {
+    return [
       'workspace.created',
       'workspace.closed',
       'workspace.renamed',
@@ -413,16 +425,43 @@ export class SessionWatcher {
       'pane.updated',
       'layout.updated',
     ].map((type) => ({ type }));
-    this.#subscription = this.#pipe.subscribe(structural, {
+  }
+
+  #ensureSubscription() {
+    if (this.#subscription) return;
+    this.#subscription = this.#pipe.subscribe(this.#structural(), {
       onEvent: () => this.#scheduleRefresh(),
       onStatus: (state, detail) => {
         this.#setStatus({ subscribed: state === 'connected', lastError: state === 'error' ? detail : this.#status.lastError });
+        if (state === 'connected') this.#scheduleRefresh();
       },
     });
+    if (this.#statusEndpoint) {
+      this.#stopStatus = followStatus(this.#statusEndpoint, pane => {
+        if (this.#desired.has(pane)) this.#scheduleRefresh();
+      }, ids => {
+        this.#covered = ids;
+        this.#applySubscriptions();
+        this.#scheduleRefresh();
+      });
+    }
+    this.#syncSubscriptions(this.#view);
+  }
+
+  #applySubscriptions() {
+    if (!this.#subscription) return;
+    // Keep global events on Herdr itself. A missing or partial relay always
+    // falls back to the full, previous per-agent subscription.
+    const shared = [...this.#desired].every(id => this.#covered.has(id));
+    const key = shared ? '' : this.#subscribedPanes;
+    if (key === this.#directKey) return;
+    this.#directKey = key;
+    const direct = shared ? [] : [...this.#desired].map(pane_id => ({type:'pane.agent_status_changed', pane_id}));
+    this.#subscription.setSubscriptions([...this.#structural(), ...direct]);
   }
 
   #syncSubscriptions(view) {
-    // agent status changes must be subscribed per pane; reconnect only when the pane set changes.
+    if (!this.#subscription) return;
     const panes = view.agents
       .filter((card) => card.kind === 'agent')
       .map((card) => card.paneId)
@@ -430,28 +469,15 @@ export class SessionWatcher {
       .join(',');
     if (panes === this.#subscribedPanes) return;
     this.#subscribedPanes = panes;
-    if (!this.#subscription) return;
+    this.#desired = new Set(panes.split(',').filter(Boolean));
     clearTimeout(this.#resubscribeTimer);
-    this.#resubscribeTimer = setTimeout(() => {
-      if (!this.#subscription) return;
-      const structural = [
-        'workspace.created', 'workspace.closed', 'workspace.renamed', 'workspace.updated',
-        'tab.created', 'tab.closed', 'tab.renamed', 'tab.moved',
-        'pane.created', 'pane.closed', 'pane.exited', 'pane.agent_detected', 'pane.updated',
-        'layout.updated',
-      ].map((type) => ({ type }));
-      const perPane = this.#subscribedPanes
-        .split(',')
-        .filter(Boolean)
-        .map((paneId) => ({ type: 'pane.agent_status_changed', pane_id: paneId }));
-      this.#subscription.setSubscriptions([...structural, ...perPane]);
-    }, 1500);
+    this.#resubscribeTimer = setTimeout(() => this.#applySubscriptions(), 1500);
   }
 
   #scheduleRefresh() {
-    if (this.#scheduleRefresh.timer) return;
-    this.#scheduleRefresh.timer = setTimeout(() => {
-      this.#scheduleRefresh.timer = null;
+    if (this.#refreshTimer || !this.#subscription) return;
+    this.#refreshTimer = setTimeout(() => {
+      this.#refreshTimer = null;
       this.refresh();
     }, 300);
   }
