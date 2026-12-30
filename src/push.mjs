@@ -63,9 +63,9 @@ export function summaryPayload(event) {
   };
 }
 
-export const DEFAULT_REMINDER_FEED = 'F:/work/research-build/herdr-reminder/runtime/alerts.json';
-export const DEFAULT_EXTRA_FEEDS = ['F:/work/research-build/crypto-meta-history/monitor/state/push-feed.json'];
-const SUNSHINE_FEED = 'F:/work/research-build/herdr-reminder/runtime/sunshine/alerts.json';
+export const DEFAULT_REMINDER_FEED = 'X:/projects/research-build/herdr-reminder/runtime/alerts.json';
+export const DEFAULT_EXTRA_FEEDS = ['X:/projects/research-build/crypto-meta-history/monitor/state/push-feed.json'];
+const SUNSHINE_FEED = 'X:/projects/research-build/herdr-reminder/runtime/sunshine/alerts.json';
 
 function readFeedFile(file) {
   return async () => {
