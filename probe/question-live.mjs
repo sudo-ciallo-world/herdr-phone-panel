@@ -48,7 +48,7 @@ fs.writeFileSync(path.join(configDir, 'models.json'), JSON.stringify({ models: [
 fs.writeFileSync(path.join(configDir, 'config.toml'), [
   'approval_policy = "never"',
   `model_catalog_json = '${path.join(configDir, 'models.json')}'`,
-  '[projects."F:\\\\work\\\\debug+dev"]', 'trust_level = "trusted"',
+  '[projects."X:\\\\projects\\\\debug+dev"]', 'trust_level = "trusted"',
   '[tui]',
   'status_line = ["model-with-reasoning", "context-remaining", "context-window-size"]',
   '[tui.keymap.composer]', 'submit = "ctrl-shift-enter"',
@@ -58,7 +58,7 @@ let workspaceId;
 try {
   await withLiveHerdr({ skip: reason => { throw new Error(reason); } }, async ({ api, base, cookie }) => {
     const made = await pipe.call('workspace.create', {
-      label: 'TEST-phone-questions', cwd: 'F:\\work\\debug+dev', focus: false,
+      label: 'TEST-phone-questions', cwd: 'X:\\projects\\debug+dev', focus: false,
     });
     workspaceId = (made.workspace ?? made).workspace_id;
     const pane = await waitForAsync(async () => {

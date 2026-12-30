@@ -28,7 +28,7 @@ const cookie = login.headers.getSetCookie()[0].split(';')[0];
 let workspaceId;
 try {
   const created = await pipe.call('workspace.create', {
-    label: 'phone-command-observe', cwd: 'F:\\work\\debug+dev', focus: false,
+    label: 'phone-command-observe', cwd: 'X:\\projects\\debug+dev', focus: false,
   });
   workspaceId = (created.workspace ?? created).workspace_id;
   const pane = await waitForAsync(async () => {

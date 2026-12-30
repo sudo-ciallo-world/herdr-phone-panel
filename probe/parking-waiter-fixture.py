@@ -4,7 +4,7 @@ import sys
 import time
 from pathlib import Path
 
-sys.path.insert(0, "F:/work/research-build/herdr-session-parking")
+sys.path.insert(0, "X:/projects/research-build/herdr-session-parking")
 import parking
 import wake_launch
 

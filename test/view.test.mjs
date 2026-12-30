@@ -48,12 +48,12 @@ test('workspace tabs keep their natural order', () => {
 test('workspace creation directory follows its active tab and cwd changes update the session', () => {
   const snapshot = fixtureSnapshot();
   snapshot.workspaces[0].active_tab_id = 'w1:t2';
-  snapshot.panes.find(p => p.tab_id === 'w1:t2').cwd = 'F:\\work\\research-build';
+  snapshot.panes.find(p => p.tab_id === 'w1:t2').cwd = 'X:\\projects\\research-build';
   const before = buildView(snapshot, { colorMap });
-  assert.equal(before.workspaces[0].cwd, 'F:\\work\\research-build');
-  snapshot.panes.find(p => p.tab_id === 'w1:t2').cwd = 'F:\\work\\research-build\\herdr-phone-panel';
+  assert.equal(before.workspaces[0].cwd, 'X:\\projects\\research-build');
+  snapshot.panes.find(p => p.tab_id === 'w1:t2').cwd = 'X:\\projects\\research-build\\herdr-phone-panel';
   const after = buildView(snapshot, { colorMap });
-  assert.equal(after.workspaces[0].cwd, 'F:\\work\\research-build\\herdr-phone-panel');
+  assert.equal(after.workspaces[0].cwd, 'X:\\projects\\research-build\\herdr-phone-panel');
   assert.notEqual(viewSignature(before), viewSignature(after));
 });
 

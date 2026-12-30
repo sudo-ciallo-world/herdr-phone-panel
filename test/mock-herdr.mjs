@@ -26,7 +26,7 @@ export function fixtureSnapshot() {
       { tab_id: 'w2:t1', workspace_id: 'w2', number: 1, label: '1', focused: false, pane_count: 1, agent_status: 'idle' },
     ],
     panes: [
-      { pane_id: 'w1:p1', terminal_id: 'term_a', workspace_id: 'w1', tab_id: 'w1:t1', focused: true, agent: 'codex', agent_status: 'working', terminal_title: '修复 herdr 手机端功能问题', terminal_title_stripped: '修复 herdr 手机端功能问题', revision: 4, cwd: 'F:\\work\\debug+dev' },
+      { pane_id: 'w1:p1', terminal_id: 'term_a', workspace_id: 'w1', tab_id: 'w1:t1', focused: true, agent: 'codex', agent_status: 'working', terminal_title: '修复 herdr 手机端功能问题', terminal_title_stripped: '修复 herdr 手机端功能问题', revision: 4, cwd: 'X:\\projects\\debug+dev' },
       { pane_id: 'w1:p2', terminal_id: 'term_b', workspace_id: 'w1', tab_id: 'w1:t1', focused: false, agent: 'claude', agent_status: 'idle', terminal_title: 'Claude Code', terminal_title_stripped: 'Claude Code', revision: 1 },
       { pane_id: 'w1:p3', terminal_id: 'term_c', workspace_id: 'w1', tab_id: 'w1:t2', focused: false, agent: 'pi', agent_status: 'blocked', terminal_title: 'π - 需要确认', terminal_title_stripped: 'π - 需要确认', revision: 2 },
       { pane_id: 'w2:p1', terminal_id: 'term_d', workspace_id: 'w2', tab_id: 'w2:t1', focused: false, agent: 'omp', agent_status: 'idle', terminal_title: 'π > Execute thorough search skill', terminal_title_stripped: 'π > Execute thorough search skill', tokens: { model: 'deepseek-flash', harness_omp: 'omp', api_key: 'sk-should-never-be-exposed' }, revision: 7 },

@@ -19,7 +19,7 @@ const api = (route, options = {}) => fetch(`${base}${route}`, {
 let workspaceId;
 try {
   const created = await pipe.call('workspace.create', {
-    label: 'phone-codex-submit-check', cwd: 'F:\\work\\debug+dev', focus: false,
+    label: 'phone-codex-submit-check', cwd: 'X:\\projects\\debug+dev', focus: false,
   });
   workspaceId = (created.workspace ?? created).workspace_id;
   const pane = await waitForAsync(async () => {

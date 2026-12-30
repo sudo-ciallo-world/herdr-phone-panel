@@ -35,7 +35,7 @@ fs.writeFileSync(path.join(home, 'models.json'), JSON.stringify({ models: ['phon
 fs.writeFileSync(path.join(home, 'config.toml'), [
   'approval_policy = "never"', 'model_reasoning_effort = "xhigh"',
   `model_catalog_json = '${path.join(home, 'models.json')}'`,
-  '[projects."F:\\\\work\\\\debug+dev"]', 'trust_level = "trusted"',
+  '[projects."X:\\\\projects\\\\debug+dev"]', 'trust_level = "trusted"',
   '[tui]', 'status_line = ["model-with-reasoning", "context-remaining"]', 'disable_paste_burst = true',
   ...(productionTui ? ['animations = false', 'fullscreen_transcript = true'] : []),
   '[tui.keymap.composer]', 'submit = "ctrl-shift-enter"',
@@ -88,7 +88,7 @@ const withPanel = deployed ? async run => {
 } : run => withLiveHerdr({ skip: reason => { throw new Error(reason); } }, run);
 try {
   await withPanel(async ({ panel, api, base, cookie }) => {
-    const created = await pipe.call('workspace.create', { label: 'TEST-phone-model-flow', cwd: 'F:\\work\\debug+dev', focus: false });
+    const created = await pipe.call('workspace.create', { label: 'TEST-phone-model-flow', cwd: 'X:\\projects\\debug+dev', focus: false });
     const id = (created.workspace ?? created).workspace_id;
     assert.ok(id && !priorWorkspaces.has(id), 'created workspace must be new');
     workspaceId = id;

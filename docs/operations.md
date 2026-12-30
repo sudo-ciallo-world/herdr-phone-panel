@@ -33,7 +33,7 @@
 此电脑已部署到 `HerdrPhonePanel` 隐藏计划任务。重载生产服务时，先运行 `panel-service.mjs stop`，再通过原任务启动；普通终端直接 `restart` 的权限可能不足以连接 Herdr 管道。
 
 ```bash
-cd F:/work/research-build/herdr-phone-panel
+cd X:/projects/research-build/herdr-phone-panel
 
 node scripts/panel-service.mjs start     # 隐藏窗口后台运行，记录 runtime/panel.pid
 node scripts/panel-service.mjs status

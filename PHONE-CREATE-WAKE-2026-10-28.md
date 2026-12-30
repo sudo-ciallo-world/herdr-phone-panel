@@ -75,7 +75,7 @@ HTTP 202 异步响应另有真实 HTTP 服务配合 mock Herdr 的集成测试�
 - 新增 `probe/wake-input-{fixture.py,live.mjs}`、`probe/parking-waiter-fixture.py`、
   `probe/parking-wake-live.mjs`、`probe/create-timing-live.mjs`、`probe/create-wake-ui.mjs`。
   更新 `probe/session-workflows-live.mjs` 适配异步创建并强化关闭前核对。
-- 相邻项目：`F:\work\research-build\herdr-session-parking\parking.py` 的模式重置，
+- 相邻项目：`X:\projects\research-build\herdr-session-parking\parking.py` 的模式重置，
   新增 `test_waiter_keyboard.py`。
 - 文档：`README.md` 与本文件。
 

@@ -38,14 +38,14 @@ try {
     base = fixture.base; cookie = (await fixture.login()).cookie;
     const snapshot = fixture.mock.snapshot;
     snapshot.workspaces[0].active_tab_id = snapshot.tabs[0].tab_id;
-    snapshot.panes[0].cwd = 'F:\\work\\debug+dev';
-    snapshot.panes[1].cwd = 'F:\\work\\debug+dev';
+    snapshot.panes[0].cwd = 'X:\\projects\\debug+dev';
+    snapshot.panes[1].cwd = 'X:\\projects\\debug+dev';
     snapshot.workspaces.push({ workspace_id: 'w9', label: 'research-build', number: 9, active_tab_id: 'w9:t1' });
     snapshot.tabs.push({ tab_id: 'w9:t1', workspace_id: 'w9', number: 1 });
     snapshot.panes.push({ pane_id: 'w9:p1', terminal_id: 'test-research', workspace_id: 'w9', tab_id: 'w9:t1',
-      cwd: 'F:\\work\\research-build', agent: null });
+      cwd: 'X:\\projects\\research-build', agent: null });
     fixture.mock.setPaneText('TEST native output\n\n› \x1b[2mAsk Codex to do anything\x1b[0m\n\n' +
-      '  \x1b[38;2;246;226;183mGPT-6.1-Sol max Fast\x1b[0m · Fast · F:\\work\\debug+dev · never\n  ? for shortcuts');
+      '  \x1b[38;2;246;226;183mGPT-6.1-Sol max Fast\x1b[0m · Fast · X:\\projects\\debug+dev · never\n  ? for shortcuts');
     await fixture.panel.watcher.refresh({ force: true });
   }
   const api = async route => {
@@ -95,7 +95,7 @@ try {
     await evaluate(`const beforeRecentFetch=fetch.bind(window);window.fetch=async(...args)=>{
       const response=await beforeRecentFetch(...args);
       if(args[0]==='/api/sessions'&&!args[1]?.method){const data=await response.json();
-        data.recentDirectories=[{machineId:'',cwd:'F:\\\\work\\\\research-build\\\\herdr-phone-panel'}];
+        data.recentDirectories=[{machineId:'',cwd:'X:\\\\projects\\\\research-build\\\\herdr-phone-panel'}];
         return new Response(JSON.stringify(data),{status:200,headers:{'Content-Type':'application/json'}});}
       return response;}`);
   }
@@ -193,7 +193,7 @@ try {
   evidence.nativeStatus = { label, color, duplicateFooter: false };
   if (!live) {
     fixture.mock.setPaneText('TEST next model\n\n› \x1b[2mAsk Codex to do anything\x1b[0m\n\n' +
-      '  \x1b[36mGPT-6-Astra medium\x1b[0m · Standard · F:\\work\\debug+dev · never\n  ? for shortcuts');
+      '  \x1b[36mGPT-6-Astra medium\x1b[0m · Standard · X:\\projects\\debug+dev · never\n  ? for shortcuts');
     await wait(`document.getElementById('term').textContent.includes('GPT-6-Astra medium')`, 'native model update');
     assert.equal(await evaluate(`document.getElementById('pane-view').textContent.includes('GPT-6.1-Sol')`), false);
     assert.equal(await evaluate(`document.getElementById('terminal-context').textContent.includes('输入状态未识别')`), false);

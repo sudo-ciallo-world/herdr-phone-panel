@@ -15,7 +15,7 @@ sequences = {"clean": "", "kitty": "\x1b[>31u", "win32": "\x1b[?9001h",
 sys.stdout.write(sequences[mode] + "\x1b[?2004l\x1b[?25h")
 sys.stdout.flush()
 if "--reset" in sys.argv:
-    sys.path.insert(0, "F:/work/research-build/herdr-session-parking")
+    sys.path.insert(0, "X:/projects/research-build/herdr-session-parking")
     import parking
     parking.console_line_mode()
 Path(output + ".ready").write_text(mode)

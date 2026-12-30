@@ -55,7 +55,7 @@ testModel.slug = 'phone-probe'; testModel.display_name = 'phone-probe';
 fs.writeFileSync(path.join(home, 'models.json'), JSON.stringify({ models: [testModel] }));
 fs.writeFileSync(path.join(home, 'config.toml'), [
   'approval_policy = "never"', `model_catalog_json = '${path.join(home, 'models.json')}'`,
-  '[projects."F:\\\\work\\\\debug+dev"]', 'trust_level = "trusted"',
+  '[projects."X:\\\\projects\\\\debug+dev"]', 'trust_level = "trusted"',
   '[tui]', 'status_line = ["model-with-reasoning", "context-remaining"]',
   '[tui.keymap.composer]', 'submit = "ctrl-shift-enter"',
 ].join('\n'));
@@ -64,7 +64,7 @@ let workspaceId, browser;
 try {
   await withLiveHerdr({ skip: reason => { throw new Error(reason); } }, async ({ api, base, cookie }) => {
     const made = await pipe.call('workspace.create', {
-      label: 'TEST-phone-terminal-touch', cwd: 'F:\\work\\debug+dev', focus: false,
+      label: 'TEST-phone-terminal-touch', cwd: 'X:\\projects\\debug+dev', focus: false,
     });
     workspaceId = (made.workspace ?? made).workspace_id;
     const pane = await waitForAsync(async () => {

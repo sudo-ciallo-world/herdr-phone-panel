@@ -34,7 +34,7 @@ const configDir = fs.mkdtempSync(path.join(os.tmpdir(), 'phone-running-codex-'))
 fs.writeFileSync(path.join(configDir, 'config.toml'), [
   'approval_policy = "never"',
   "model_catalog_json = 'C:\\Users\\user\\.codex\\codex-model-catalog.json'",
-  '[projects."F:\\\\work\\\\debug+dev"]',
+  '[projects."X:\\\\projects\\\\debug+dev"]',
   'trust_level = "trusted"',
   '[tui]',
   'status_line = ["model-with-reasoning", "context-remaining", "context-window-size"]',
@@ -50,7 +50,7 @@ let workspaceId;
 try {
   await withLiveHerdr({ skip: reason => { throw new Error(reason); } }, async ({ api }) => {
     const created = await pipe.call('workspace.create', {
-      label: 'TEST-phone-running-controls', cwd: 'F:\\work\\debug+dev', focus: false,
+      label: 'TEST-phone-running-controls', cwd: 'X:\\projects\\debug+dev', focus: false,
     });
     workspaceId = (created.workspace ?? created).workspace_id;
     const pane = await waitForAsync(async () => {
