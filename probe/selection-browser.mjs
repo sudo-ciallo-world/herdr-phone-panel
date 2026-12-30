@@ -14,7 +14,7 @@ const nativePress = process.argv.includes('--native');
 const fixture = live ? null : await startTestPanel({ label: 'selection-browser' });
 const sample = 'TEST 单字复制，单行也能复制。\nSECOND line with  two spaces.\n'
   + Array.from({ length: 45 }, (_, n) => `TEST scroll row ${n + 1}`).join('\n')
-  + '\n\x1b[36mF:\\work\\debug+dev\x1b[0m · \x1b[32mTEST model\x1b[0m · context 83%';
+  + '\n\x1b[36mX:\\projects\\debug+dev\x1b[0m · \x1b[32mTEST model\x1b[0m · context 83%';
 fixture?.mock.setPaneText(sample);
 const config = live ? loadConfig() : fixture.config;
 const base = live ? `http://127.0.0.1:${config.port}` : fixture.base;

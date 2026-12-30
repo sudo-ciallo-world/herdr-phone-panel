@@ -3,7 +3,7 @@ import test from 'node:test';
 import { terminalStatusline } from '../public/terminal-statusline.js';
 import { customFooter, customViewport } from './fixtures/custom-codex-viewport.mjs';
 
-const footer = '  \x1b[38;2;246;226;183mGPT-6-Sol high\x1b[0m · \x1b[38;2;200;169;238mFast on\x1b[0m · \x1b[38;2;171;223;167mF:\\work\\test\x1b[0m · \x1b[38;2;242;181;144mContext 67% left\x1b[0m · 0.160.0';
+const footer = '  \x1b[38;2;246;226;183mGPT-6-Sol high\x1b[0m · \x1b[38;2;200;169;238mFast on\x1b[0m · \x1b[38;2;171;223;167mX:\\projects\\test\x1b[0m · \x1b[38;2;242;181;144mContext 67% left\x1b[0m · 0.160.0';
 test('extracts genuine bottom statusline without losing any ANSI segment', () => {
   const raw = `old transcript\n› \x1b[2mAsk Codex\x1b[0m\n\n${footer}\n⚠ 7 warnings · f2 to view`;
   const result = terminalStatusline(raw, 'codex');

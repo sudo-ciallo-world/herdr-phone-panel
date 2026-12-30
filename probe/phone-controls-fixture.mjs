@@ -33,7 +33,7 @@ const customFooter = process.argv.includes('--custom-footer');
 
 function footer() {
   const context = customFooter ? '' : ' · \x1b[38;2;242;181;144mContext 67% left\x1b[0m · \x1b[38;2;242;181;144m258K window\x1b[0m';
-  return `  \x1b[38;2;246;226;183m${chosenModel} ${chosenEffort}\x1b[0m · \x1b[38;2;200;169;238mFast on\x1b[0m · \x1b[38;2;171;223;167mF:\\work\\TEST-ONLY\x1b[0m · \x1b[38;2;200;169;238mnever\x1b[0m${context} · \x1b[38;2;148;153;174m0.160.0 · TEST-SESSION\x1b[0m${planActive ? ' · Plan mode' : ''}`;
+  return `  \x1b[38;2;246;226;183m${chosenModel} ${chosenEffort}\x1b[0m · \x1b[38;2;200;169;238mFast on\x1b[0m · \x1b[38;2;171;223;167mX:\\projects\\TEST-ONLY\x1b[0m · \x1b[38;2;200;169;238mnever\x1b[0m${context} · \x1b[38;2;148;153;174m0.160.0 · TEST-SESSION\x1b[0m${planActive ? ' · Plan mode' : ''}`;
 }
 
 function paint() {
