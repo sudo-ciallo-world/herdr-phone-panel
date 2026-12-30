@@ -468,6 +468,7 @@ export function createRoutes(ctx) {
         json(res, 409, { error: 'pane_replaced' });
         return null;
       }
+      return { ...resolved.card, writeSession: pane.agent_session?.value, writeAgent: pane.agent };
     } catch (err) {
       const reason =
         err.code === 'pane_not_found' || err.code === 'pane_not_found_error' ? 'unknown_pane' : 'herdr_unavailable';
@@ -475,7 +476,20 @@ export function createRoutes(ctx) {
       json(res, writeStatusFor(reason), { error: reason });
       return null;
     }
-    return resolved.card;
+  }
+
+  async function checkWriteTarget(paneId, card) {
+    const got = await pipe.call('pane.get', { pane_id: paneId });
+    const pane = got.pane ?? got;
+    if (pane.terminal_id !== card.terminalId || pane.agent !== card.writeAgent
+        || pane.agent_session?.value !== card.writeSession) {
+      throw Object.assign(new Error('pane_replaced'), { code: 'pane_replaced', status: 409 });
+    }
+  }
+
+  async function writePart(paneId, card, part) {
+    await checkWriteTarget(paneId, card);
+    return pipe.call(part.keys ? 'pane.send_keys' : 'pane.send_text', { pane_id: paneId, ...part });
   }
 
   async function handleSendText(req, res, paneId) {
@@ -512,7 +526,7 @@ export function createRoutes(ctx) {
             code: context.reason, status: 409,
           });
         }
-        await sendTextChunks(chunk => pipe.call('pane.send_text', { pane_id: paneId, text: chunk }), text);
+        await sendTextChunks(chunk => writePart(paneId, card, { text: chunk }), text);
         if (card.harness === 'codex') {
           // A successful pipe response means queued input, not settled paste.
           pasteNotBefore.delete(card.terminalId);
@@ -581,6 +595,7 @@ export function createRoutes(ctx) {
             // Menus keep Herdr's Enter (verified to select there).
             if (context.state === 'dirty' && /^\/[a-z][a-z0-9-]*(?:[ \t].*)?$/i.test(context.draft)) native = 'enter';
           }
+          await checkWriteTarget(paneId, card);
           if (native === 'enter') await nativeSubmit(pipe, paneId, card.terminalId, undefined, 'enter', 'codex');
           else if (native) await nativeSubmit(pipe, paneId, card.terminalId);
           else await pipe.call('pane.send_keys', { pane_id: paneId, keys: ['enter'] });
@@ -589,7 +604,7 @@ export function createRoutes(ctx) {
         else {
           let group = [];
           const flush = async () => {
-            if (group.length) await pipe.call('pane.send_keys', { pane_id: paneId, keys: group });
+            if (group.length) await writePart(paneId, card, { keys: group });
             group = [];
           };
           for (const key of keys) {
@@ -597,7 +612,7 @@ export function createRoutes(ctx) {
             if (text === null) group.push(key);
             else {
               await flush();
-              await pipe.call('pane.send_text', { pane_id: paneId, text });
+              await writePart(paneId, card, { text });
             }
           }
           await flush();
@@ -640,7 +655,7 @@ export function createRoutes(ctx) {
             lines: 1000, format: 'ansi', strip_ansi: false });
           return result.read ?? result;
         },
-        send: keys => pipe.call('pane.send_keys', { pane_id: paneId, keys }),
+        send: keys => writePart(paneId, card, { keys }),
         page: direction => pager.page(paneId, direction),
         edit: key => pager.edit(paneId, key),
         position: () => pager.position(paneId),
@@ -685,11 +700,11 @@ export function createRoutes(ctx) {
           if (context.state !== 'empty') throw Object.assign(new Error(context.reason), { code: context.reason, status: 409 });
         }
         attempted = true;
-        await sendTextChunks(chunk => pipe.call('pane.send_text', { pane_id: paneId, text: chunk }), text);
+        await sendTextChunks(chunk => writePart(paneId, card, { text: chunk }), text);
         await new Promise(resolve => setTimeout(resolve, 800));
         const current = await watcher.resolveWritablePane(paneId, card.terminalId);
         if (!current.ok || current.card.harness !== card.harness) throw new Error('pane_replaced');
-        await pipe.call('pane.send_keys', { pane_id: paneId, keys: [key] });
+        await writePart(paneId, card, { keys: [key] });
       });
       return json(res, 200, { ok: true, paneId, key, mode: 'queue' });
     } catch (err) {
@@ -726,12 +741,13 @@ export function createRoutes(ctx) {
         if (!question) throw Object.assign(new Error('question_changed'), { code: 'question_changed', status: 409 });
         if (question.hasDraft) throw Object.assign(new Error('question_has_draft'), { code: 'question_has_draft', status: 409 });
         attempted = true;
-        await sendTextChunks(chunk => pipe.call('pane.send_text', { pane_id: paneId, text: chunk }), text);
+        await sendTextChunks(chunk => writePart(paneId, card, { text: chunk }), text);
         await new Promise(resolve => setTimeout(resolve, 800));
         const current = await watcher.resolveWritablePane(paneId, card.terminalId);
         const after = await read();
         if (!current.ok || current.card.harness !== 'codex' || !after || after.identity !== question.identity) throw new Error('question_changed');
         const key = after.submitKey ?? legendForHarness(loadKeyLegends(), 'codex').submitKey;
+        await checkWriteTarget(paneId, card);
         if (needsNativeSubmit('codex', [key])) await nativeSubmit(pipe, paneId, card.terminalId);
         else await pipe.call('pane.send_keys', { pane_id: paneId, keys: [key] });
       });
