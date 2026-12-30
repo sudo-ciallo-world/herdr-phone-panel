@@ -247,8 +247,10 @@ export function createPanelServer(config, {
         } catch {
           ping = false;
         }
-        sendJson(res, 200, {
-          ok: true,
+        // Keep /api/health's process-liveness contract. /healthz is readiness.
+        const ok = pathname === '/api/health' || ping;
+        sendJson(res, ok ? 200 : 503, {
+          ok, ready: ping,
           herdr: { ...watcher.status, ping },
           pipe: { calls: pipe.stats.calls, errors: pipe.stats.errors, reconnects: pipe.stats.reconnects },
           push: { subscriptions: push.state.subscriptions.length, lastScanAt: push.lastScanAt, lastError: push.lastError },
