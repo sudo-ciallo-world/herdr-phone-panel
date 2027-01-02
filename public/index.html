@@ -72,7 +72,7 @@
         <button id="back" class="icon-btn pane-back" type="button" aria-label="返回列表"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
         <button id="open-model" type="button">模型 <span class="key-label">/model</span></button>
         <button id="open-plan" type="button" aria-pressed="false" title="用 /plan 进入实际计划模式">Plan <span class="key-label">/plan</span></button>
-        <button id="output-mode" type="button">当前视口</button>
+        <button id="output-mode" type="button" hidden>当前视口</button>
         <div id="selection-tools" class="selection-tools" role="group" aria-label="选中文字" hidden>
           <span id="selection-status" role="status">已选文字</span>
           <button id="selection-copy" type="button" title="复制选中文字" aria-label="复制选中文字"><svg viewBox="0 0 24 24" aria-hidden="true"><!-- Lucide copy, ISC license --><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span>复制</span></button>
@@ -235,7 +235,7 @@
             </details>
             <div class="keys" id="keys" role="group" aria-label="快捷键">
               <button id="keys-help" type="button">全部终端按键</button>
-              <button id="more-lines" type="button">更多历史</button>
+              <button id="more-lines" type="button" hidden>更多历史</button>
             </div>
           </section>
           <section class="tool-section" aria-labelledby="tools-settings-title">
