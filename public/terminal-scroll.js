@@ -6,16 +6,28 @@ export function scrollDirection({ dx, dy, top, height, total }) {
   return null;
 }
 
+const BOX_BORDER = /^\s*[┌┬┐├┼┤└┴┘╭╮╰╯╔╦╗╠╬╣╚╩╝╞╡╪╧╤╟╢][─━═┄┅┈┉┌┬┐├┼┤└┴┘╭╮╰╯╔╦╗╠╬╣╚╩╝╞╡╪╧╤╟╢\s]{3,}$/;
+const BOX_ROW = /^\s*[│┃║].*[│┃║]\s*$/;
+const PIPE_ROW = /^\s*\|.+\|\s*$/;
+
+// Identify terminal table rows (Unicode box-drawing tables and Markdown pipe
+// tables) while excluding plain composer dividers and single-bar blockquotes.
+export function isAnsiTableLine(plainLine) {
+  if (!plainLine) return false;
+  return BOX_BORDER.test(plainLine) || BOX_ROW.test(plainLine) || PIPE_ROW.test(plainLine);
+}
+
 export function setupTerminalScroll({ element, capture, current, enabled, selected, navigate, changed, prefetch = () => false }) {
   let touch = null;
   let lastNavigation = 0;
   let previousTop = element.scrollTop;
   const geometry = () => ({ top: element.scrollTop, height: element.clientHeight, total: element.scrollHeight });
-  const move = (direction, operation) => {
+  const move = (direction, operation, options) => {
     if (!direction || !current(operation) || !enabled() || selected()
-        || !prefetch(direction) && Date.now() - lastNavigation < 450) return;
+        || !prefetch(direction) && Date.now() - lastNavigation < 220) return;
     lastNavigation = Date.now();
-    navigate(direction, operation);
+    if (options) navigate(direction, operation, options);
+    else navigate(direction, operation);
   };
   element.addEventListener('scroll', () => {
     const frame = geometry(), previous = previousTop;
@@ -32,12 +44,13 @@ export function setupTerminalScroll({ element, capture, current, enabled, select
     const direction = scrollDirection({ dx: event.deltaX, dy: event.deltaY, ...geometry() });
     if (!direction) return;
     event.preventDefault();
-    move(direction, capture());
+    const lines = Math.round(Math.min(24, Math.max(4, Math.abs(event.deltaY) / 25)));
+    move(direction, capture(), { lines });
   }, { passive: false });
   element.addEventListener('touchstart', event => {
     const point = event.touches[0];
     touch = event.touches.length === 1 && !event.target.closest('button, a') && enabled() && !selected()
-      ? { x: point.clientX, y: point.clientY, at: Date.now(), operation: capture(), edge: geometry(), moved: false } : null;
+      ? { x: point.clientX, y: point.clientY, at: Date.now(), operation: capture(), edge: geometry(), moved: false, dy: 0 } : null;
   }, { passive: true });
   element.addEventListener('touchmove', event => {
     if (!touch || event.touches.length !== 1 || selected()) { touch = null; return; }
@@ -46,13 +59,17 @@ export function setupTerminalScroll({ element, capture, current, enabled, select
     // A stationary long press belongs to the native text-selection menu.
     if (!touch.moved && Date.now() - touch.at > 400) { touch = null; return; }
     if (Math.hypot(dx, dy) > 12) touch.moved = true;
-    touch.direction = Math.abs(dy) >= 40 ? scrollDirection({ dx, dy, ...touch.edge }) : null;
+    touch.dy = dy;
+    touch.direction = Math.abs(dy) >= 32 ? scrollDirection({ dx, dy, ...touch.edge }) : null;
     if (touch.direction && event.cancelable) event.preventDefault();
   }, { passive: false });
   element.addEventListener('touchend', () => {
     const gesture = touch;
     touch = null;
-    if (gesture?.direction) move(gesture.direction, gesture.operation);
+    if (gesture?.direction) {
+      const lines = Math.round(Math.min(24, Math.max(6, Math.abs(gesture.dy) / 14)));
+      move(gesture.direction, gesture.operation, { lines });
+    }
   }, { passive: true });
   element.addEventListener('touchcancel', () => { touch = null; }, { passive: true });
   return { reset() { previousTop = element.scrollTop; } };

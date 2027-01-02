@@ -3,7 +3,7 @@ import { terminalMenu, claudeMenu, claudeEffort, agyMenu, agyComposerEmpty, ompM
 import { keyboardRows, digits, displayKey, createStickyKeys, createKeyQueue, bindKeyButton, claudeModelDigit } from './virtual-keyboard.js';
 import { isParkedAgent } from './parked-agents.js';
 import { terminalActions, claudeAnswerStarts } from './terminal-actions.js';
-import { setupTerminalScroll } from './terminal-scroll.js';
+import { setupTerminalScroll, isAnsiTableLine } from './terminal-scroll.js';
 import { setupTerminalSelection, copyText, setSelectableText } from './terminal-selection.js';
 import { createHistoryWindow, addHistoryPage } from './history-window.js';
 import { renderHistoryRecord } from './history-markdown.js';
@@ -391,16 +391,19 @@ import { setupCardSwipe } from './card-swipe.js';
     let spanCount = 0;
 
     const lines = text.replace(/\r\n?/g, '\n').split('\n');
+    const rendered = [];
     for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
       const line = lines[lineIndex];
       const lineFragment = document.createDocumentFragment();
       let activeSpan = null;
       let cursor = 0;
+      let linePlain = '';
       escape.lastIndex = 0;
       let match;
       const emit = (chunk) => {
         if (!chunk) return;
         plain += chunk;
+        linePlain += chunk;
         if (isDefaultStyle(style) || spanCount >= MAX_ANSI_SPANS) {
           lineFragment.appendChild(document.createTextNode(chunk));
           return;
@@ -423,26 +426,52 @@ import { setupCardSwipe } from './card-swipe.js';
       emit(line.slice(cursor));
       trimLineEnd(lineFragment);
       const option = touch?.menu?.options.find(option => option.line === lineIndex);
-      if (option) {
+      rendered.push({
+        lineFragment,
+        linePlain,
+        option,
+        skipLatest: touch?.latest?.line === lineIndex,
+      });
+      if (lineIndex < lines.length - 1) plain += '\n';
+    }
+
+    const canTable = item => !item.option && !item.skipLatest && isAnsiTableLine(item.linePlain);
+    for (let i = 0; i < rendered.length; ) {
+      if (canTable(rendered[i])) {
+        let j = i;
+        while (j + 1 < rendered.length && canTable(rendered[j + 1])) j += 1;
+        if (j > i) {
+          const box = document.createElement('span');
+          box.className = 'ansi-table-scroll';
+          for (let k = i; k <= j; k += 1) {
+            box.appendChild(rendered[k].lineFragment);
+            if (k < j) box.appendChild(document.createTextNode('\n'));
+          }
+          fragment.appendChild(box);
+          if (j < rendered.length - 1) fragment.appendChild(document.createTextNode('\n'));
+          i = j + 1;
+          continue;
+        }
+      }
+      const item = rendered[i];
+      if (item.option) {
         const operation = captureOperation();
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'terminal-hit';
         button.dataset.terminalAction = 'select';
-        button.setAttribute('aria-pressed', String(option.selected));
+        button.setAttribute('aria-pressed', String(item.option.selected));
         button.title = touch.menu.confirm ? '选择并确定' : '选中此回答';
-        button.appendChild(lineFragment);
+        button.appendChild(item.lineFragment);
         button.addEventListener('click', () => {
           if (!outputHasSelection()) runTerminalAction({
-            kind: 'select', menu: touch.menu.identity, option: option.id,
+            kind: 'select', menu: touch.menu.identity, option: item.option.id,
           }, { operation });
         });
         fragment.appendChild(button);
-      } else if (touch?.latest?.line !== lineIndex) fragment.appendChild(lineFragment);
-      if (lineIndex < lines.length - 1) {
-        fragment.appendChild(document.createTextNode('\n'));
-        plain += '\n';
-      }
+      } else if (!item.skipLatest) fragment.appendChild(item.lineFragment);
+      if (i < rendered.length - 1) fragment.appendChild(document.createTextNode('\n'));
+      i += 1;
     }
 
     return { fragment, plain };
@@ -832,7 +861,7 @@ import { setupCardSwipe } from './card-swipe.js';
     updateTerminalScrollControls(blocked);
     el.terminalPageUp.disabled = state.writeBusy || !state.pane.loaded || Boolean(state.menuOpen);
     el.terminalPageDown.disabled = el.terminalPageUp.disabled;
-    el.previousAnswer.hidden = !['codex', 'claude'].includes(currentHarness().replace(/^parked-/, ''));
+    el.previousAnswer.hidden = currentHarness().replace(/^parked-/, '') !== 'claude';
     el.previousAnswer.disabled = Boolean(state.writeBusy || !state.pane.loaded || state.menuOpen
       || state.pane.answerBusy || state.pane.historyRefresh || paneIdentityChanged());
     el.previousAnswer.setAttribute('aria-busy', String(Boolean(state.pane.answerBusy)));
@@ -1068,10 +1097,10 @@ import { setupCardSwipe } from './card-swipe.js';
     el.terminalLatest.hidden = true;
     state.pane.lastReadAt = 0;
     state.pane.error = null;
-    el.outputMode.textContent = source === 'visible' ? '当前视口' : '历史输出';
-    el.outputMode.title = source === 'visible' ? '切换到历史输出' : '切换到当前视口（含状态栏和菜单）';
-    el.moreLines.hidden = source === 'visible';
-    el.termWrap.classList.toggle('history-mode', source !== 'visible');
+    el.outputMode.hidden = true;
+    el.outputMode.textContent = '当前视口';
+    el.moreLines.hidden = true;
+    el.termWrap.classList.remove('history-mode');
     updateHistoryControls();
     el.term.classList.toggle('nowrap', source === 'visible' && !state.preferences.wrap);
     if (page) applyHistoryPage(page);
@@ -1115,11 +1144,12 @@ import { setupCardSwipe } from './card-swipe.js';
       selectableOutput.some(root => root.contains(selection.anchorNode) || root.contains(selection.focusNode)));
   }
 
-  // Rows above full-screen Claude's composer box; the box and status rows below
-  // it never move when the transcript pages, so they must not drive alignment.
+  // Rows above the composer box (Claude, agy, Codex); the box and status rows
+  // below it never move when the transcript scrolls, so they must not drive alignment.
   function transcriptRows(lines) {
     for (let index = lines.length - 2; index > 0; index--) {
-      if (/^\s*─{20,}\s*$/.test(lines[index]) && /^\s*❯(?:\s|$)/.test(lines[index + 1])) return index;
+      if (/^\s*─{20,}\s*$/.test(lines[index]) && /^\s*[❯>](?:\s|$)/.test(lines[index + 1])) return index;
+      if (index >= lines.length - 12 && /^\s*[›»](?:\s|$)/.test(lines[index])) return index;
     }
     return lines.length;
   }
@@ -1195,7 +1225,10 @@ import { setupCardSwipe } from './card-swipe.js';
     const wrap = el.termWrap;
     const oldTop = wrap.scrollTop;
     const distanceFromBottom = wrap.scrollHeight - wrap.scrollTop - wrap.clientHeight;
-    const stickToBottom = state.preferences.follow && (distanceFromBottom < 48 || !state.pane.loaded);
+    const touch = raw && ansi !== false && state.pane.source === 'visible'
+      ? terminalActions(raw, currentHarness(), { truncated: state.pane.truncated }) : null;
+    const terminalScrolledUp = Boolean(touch?.latest || state.pane.scroll?.offset_from_bottom > 0);
+    const stickToBottom = !terminalScrolledUp && state.preferences.follow && (distanceFromBottom < 48 || !state.pane.loaded);
     state.pane.raw = raw;
     const output = raw;
     if (!raw) {
@@ -1205,8 +1238,6 @@ import { setupCardSwipe } from './card-swipe.js';
       state.pane.text = output;
       el.term.textContent = output;
     } else {
-      const touch = state.pane.source === 'visible'
-        ? terminalActions(output, currentHarness(), { truncated: state.pane.truncated }) : null;
       const { fragment, plain } = renderAnsiText(output, touch);
       state.pane.text = plain;
       el.term.replaceChildren(fragment);
@@ -1216,16 +1247,22 @@ import { setupCardSwipe } from './card-swipe.js';
       const anchor = state.pane.anchor;
       const kept = anchor.keep ? keepReadingRow(anchor.keep) : false;
       if (!kept) {
-        wrap.scrollTop = anchor.edge === 'top' ? 0 : anchor.edge === 'bottom' ? wrap.scrollHeight
-          : Math.max(0, wrap.scrollHeight - wrap.clientHeight - anchor.distance + (anchor.delta ?? 0));
+        if (anchor.edge === 'top') wrap.scrollTop = 0;
+        else if (anchor.edge === 'bottom') wrap.scrollTop = wrap.scrollHeight;
+        else if (anchor.edge === 'preserve-up' || anchor.edge === 'preserve-down') {
+          wrap.scrollTop = Math.max(0, Math.min(anchor.oldTop ?? oldTop, wrap.scrollHeight));
+        } else {
+          wrap.scrollTop = Math.max(0, wrap.scrollHeight - wrap.clientHeight - (anchor.distance ?? 0) + (anchor.delta ?? 0));
+        }
       }
       // The first read can beat the terminal's redraw; hold the row until it moves.
       state.pane.anchor = kept === 'same' && Date.now() < anchor.keep.until ? anchor : null;
     }
     else if (state.pane.source !== 'visible' && state.pane.loaded && !stickToBottom) wrap.scrollTop = oldTop;
     else if (stickToBottom) wrap.scrollTop = wrap.scrollHeight;
+    else if (terminalScrolledUp) wrap.scrollTop = oldTop;
     // A reader parked on the frame's top edge stays there, so the next swipe up
-    // still pages the terminal instead of first scrolling a few redrawn pixels.
+    // still scrolls the terminal instead of first scrolling a few redrawn pixels.
     else if (state.pane.source === 'visible' && oldTop <= 2) wrap.scrollTop = 0;
     else wrap.scrollTop = Math.max(0, wrap.scrollHeight - wrap.clientHeight - distanceFromBottom);
   }
@@ -1557,10 +1594,10 @@ import { setupCardSwipe } from './card-swipe.js';
         const menu = terminalActions(state.pane.raw, currentHarness(), state.pane).menu;
         if (menu?.sessionConfirm && el.menuSessionOnly.checked) action = { ...action, confirmKey: 's' };
       }
-      // Claude pages its own full-screen transcript; keep the row being read
-      // still on the phone instead of snapping to the frame's bottom/top.
-      const keep = action.kind === 'scroll' && currentHarness() === 'claude' ? readingRow() : null;
-      if (keep) keep.until = Date.now() + 3000;
+      // Keep the row being read visually anchored on the phone while the
+      // terminal scrolls, instead of jumping back to bottom/top.
+      const keep = action.kind === 'scroll' ? readingRow() : null;
+      if (keep) keep.until = Date.now() + 2500;
       const result = await api(`/api/panes/${encodeURIComponent(operation.paneId)}/action`, {
         method: 'POST', body: JSON.stringify({ terminalId: operation.terminalId, action }),
       });
@@ -1577,7 +1614,13 @@ import { setupCardSwipe } from './card-swipe.js';
         el.termWrap.scrollTop = el.termWrap.scrollHeight;
         el.termWrap.scrollLeft = 0;
       }
-      if (action.kind === 'scroll') state.pane.anchor = { edge: action.direction === 'up' ? 'bottom' : 'top', keep };
+      if (action.kind === 'scroll') {
+        state.pane.anchor = {
+          edge: action.direction === 'up' ? 'preserve-up' : 'preserve-down',
+          keep,
+          oldTop: el.termWrap.scrollTop,
+        };
+      }
       schedulePaneRead();
     } catch (error) {
       if (ambiguousWrite(error)) markUnknown(operation);
@@ -1755,7 +1798,7 @@ import { setupCardSwipe } from './card-swipe.js';
     }
   }
 
-  function scrollTerminal(direction, operation = captureOperation(), { page = false } = {}) {
+  function scrollTerminal(direction, operation = captureOperation(), { page = false, lines = null } = {}) {
     if (!operationStillCurrent(operation) || !canScrollTerminal() || outputHasSelection()) return;
     const wrap = el.termWrap;
     const distance = Math.max(80, wrap.clientHeight * 0.8);
@@ -1764,11 +1807,13 @@ import { setupCardSwipe } from './card-swipe.js';
       wrap.scrollBy({ top: direction === 'up' ? -distance : distance });
       return;
     }
-    if (state.pane.source === 'visible' && (['codex', 'parked-codex', 'claude'].includes(currentHarness()) || state.pane.scroll?.max_offset_from_bottom > 0)) {
-      return runTerminalAction({ kind: 'scroll', direction }, { operation });
+    const harness = currentHarness();
+    if (['codex', 'parked-codex', 'claude', 'agy', 'parked-agy'].includes(harness)
+        || state.pane.scroll?.max_offset_from_bottom > 0) {
+      const action = { kind: 'scroll', direction };
+      if (lines && !page) action.lines = lines;
+      return runTerminalAction(action, { operation });
     }
-    if (direction === 'up') loadOlderHistory(-distance);
-    else if (state.pane.source !== 'visible') loadNewerHistory();
   }
 
   async function returnToLatest() {
@@ -2984,7 +3029,7 @@ import { setupCardSwipe } from './card-swipe.js';
       sendKeys([operation.submitKey], { operation });
     });
     el.outputMode.addEventListener('click', () => {
-      setOutputMode(state.pane.source === 'visible' ? 'recent' : 'visible');
+      setOutputMode('visible');
     });
     el.openModel.addEventListener('click', () => openAgentMenu('model'));
     el.quickModel.addEventListener('click', () => openAgentMenu('model'));

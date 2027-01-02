@@ -62,6 +62,14 @@ export function terminalActions(raw, harness, { truncated = false } = {}) {
       result.latest = { line: null, label: '回到最新' };
       break;
     }
+  } else if (harness === 'agy' || harness === 'parked-agy') {
+    // Full-screen agy displays "↓ N lines" right above its composer rule when scrolled up.
+    for (let index = end; index >= Math.max(0, end - 12); index--) {
+      const match = /^\s*↓\s+(\d+)\s+lines?\s*$/i.exec(lines[index]);
+      if (!match) continue;
+      result.latest = { line: null, label: '回到最新', lines: Number(match[1]) };
+      break;
+    }
   } else if (harness === 'omp') {
     const menu = ompModelMenu(raw);
     // The two-column provider hub has different focus ownership. Its existing

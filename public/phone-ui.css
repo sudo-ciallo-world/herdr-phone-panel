@@ -221,6 +221,7 @@ h1 { margin: 0; font-size: 19px; line-height: 1.2; font-weight: 650; letter-spac
 .terminal-hit:not(:disabled):hover, .terminal-latest:not(:disabled):hover { border-color: #95c5ff; }
 .term { margin: 0; padding: 12px; color: #d7dbe8; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, "Noto Sans Mono CJK SC", monospace; white-space: pre-wrap; word-break: break-word; }
 .term.nowrap { white-space: pre; word-break: normal; }
+.ansi-table-scroll { display: inline-block; min-width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; white-space: pre; word-break: normal; vertical-align: top; touch-action: pan-x pan-y; }
 .term-note { flex: 0 0 auto; margin: 0; padding: 8px 12px; max-height: 76px; overflow-y: auto; background: #202f40; color: #c5dcf4; font-size: 12px; border-top: 1px solid var(--border); }
 .terminal-recovery { flex: 0 0 auto; margin: 6px 10px; border-color: var(--accent); color: var(--accent); font-size: 13px; }
 #menu-session { min-height: 44px; padding: 4px 2px 0; font-size: 13px; }

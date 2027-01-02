@@ -657,6 +657,7 @@ export function createRoutes(ctx) {
         },
         send: keys => writePart(paneId, card, { keys }),
         page: direction => pager.page(paneId, direction),
+        wheel: (direction, ticks) => pager.wheel(paneId, direction, ticks),
         edit: key => pager.edit(paneId, key),
         position: () => pager.position(paneId),
         scroll: offset => pager.scroll(paneId, offset),

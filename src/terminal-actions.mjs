@@ -1,5 +1,5 @@
 import { terminalActions } from '../public/terminal-actions.js';
-import { claudeComposer, codexContext, terminalMenu } from '../public/terminal-context.js';
+import { agyComposerEmpty, claudeComposer, codexContext, terminalMenu } from '../public/terminal-context.js';
 import { terminalStatusline } from '../public/terminal-statusline.js';
 
 const fail = (code, status = 409) => Object.assign(new Error(code), { code, status });
@@ -7,7 +7,9 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 export function validTerminalAction(action) {
   return action?.kind === 'latest' || (action?.kind === 'edit' && ['home', 'end', 'delete'].includes(action.key))
-    || (action?.kind === 'scroll' && ['up', 'down'].includes(action.direction)) || (action?.kind === 'select'
+    || (action?.kind === 'scroll' && ['up', 'down'].includes(action.direction)
+      && (action.lines === undefined || (Number.isSafeInteger(action.lines) && action.lines >= 1 && action.lines <= 40)))
+    || (action?.kind === 'select'
     && typeof action.menu === 'string' && action.menu.length <= 24000
     && typeof action.option === 'string' && /^\d{1,3}$/.test(action.option)
     && (action.confirmKey === undefined || ['enter', 's'].includes(action.confirmKey)));
@@ -15,7 +17,7 @@ export function validTerminalAction(action) {
 
 // Caller owns the per-terminal write lock. Every direction is settled before
 // the next one; a changed/closed menu must never receive a stray Enter or Esc.
-export async function performTerminalAction({ action, harness, read, send, page, edit, position, scroll, verify, wait = sleep }) {
+export async function performTerminalAction({ action, harness, read, send, page, wheel, edit, position, scroll, verify, wait = sleep }) {
   if (!validTerminalAction(action)) throw fail('invalid_terminal_action', 400);
   let attempted = false;
   let navigationOnly = false;
@@ -44,7 +46,7 @@ export async function performTerminalAction({ action, harness, read, send, page,
       await verify();
       const current = await position();
       if (current?.max_offset_from_bottom > 0) {
-        const step = Math.max(1, current.viewport_rows - 1);
+        const step = action.lines ?? Math.max(1, current.viewport_rows - 1);
         const offset = action.kind === 'latest' ? 0 : Math.min(current.max_offset_from_bottom,
           Math.max(0, current.offset_from_bottom + (action.direction === 'up' ? step : -step)));
         if (offset !== current.offset_from_bottom) {
@@ -59,9 +61,25 @@ export async function performTerminalAction({ action, harness, read, send, page,
       await verify();
       const viewport = await read();
       const ready = harness === 'claude' ? claudeComposer(viewport.text, viewport)
+        : harness === 'agy' ? agyComposerEmpty(viewport.text) !== null
         : ['codex', 'parked-codex'].includes(harness)
           && ['empty', 'dirty'].includes(codexContext(viewport.text, viewport).state);
       if (!ready || viewport.truncated || terminalMenu(viewport.text)) throw fail('terminal_scroll_unavailable');
+      if (action.lines && wheel) {
+        const divisor = harness === 'agy' ? 3 : harness === 'claude' ? 2 : 1;
+        const ticks = Math.max(1, Math.min(25, Math.round(action.lines / divisor)));
+        await verify();
+        attempted = true;
+        await wheel(action.direction, ticks);
+        return { ok: true, action: 'scroll', direction: action.direction, lines: action.lines, transport: 'wheel' };
+      }
+      if (harness === 'agy') {
+        if (!wheel) throw fail('terminal_scroll_unavailable');
+        await verify();
+        attempted = true;
+        await wheel(action.direction, 5);
+        return { ok: true, action: 'scroll', direction: action.direction, transport: 'wheel' };
+      }
       if (!page) throw fail('terminal_scroll_unavailable');
       await verify();
       attempted = true;
@@ -75,6 +93,17 @@ export async function performTerminalAction({ action, harness, read, send, page,
       if (harness === 'claude') {
         if (!page) throw fail('terminal_scroll_unavailable');
         await page('bottom');
+      } else if (harness === 'agy' || harness === 'parked-agy') {
+        if (!wheel) throw fail('terminal_scroll_unavailable');
+        let remaining = current.latest.lines ?? 30;
+        for (let burst = 0; burst < 6 && remaining > 0; burst += 1) {
+          const ticks = Math.max(4, Math.min(40, Math.ceil(remaining / 3) + 4));
+          await wheel('down', ticks);
+          await wait(120);
+          const after = await frame();
+          if (!after.latest) break;
+          remaining = after.latest.lines ?? 0;
+        }
       } else await send(['esc']);
       return { ok: true, action: 'latest' };
     }

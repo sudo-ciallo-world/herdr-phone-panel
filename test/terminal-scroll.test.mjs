@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { scrollDirection, setupTerminalScroll } from '../public/terminal-scroll.js';
+import { scrollDirection, setupTerminalScroll, isAnsiTableLine } from '../public/terminal-scroll.js';
 import { performTerminalAction, validTerminalAction } from '../src/terminal-actions.mjs';
 import { terminalActions, claudeAnswerStarts } from '../public/terminal-actions.js';
 import { claudeComposer } from '../public/terminal-context.js';
@@ -260,4 +260,55 @@ test('full-screen Claude answer starts: flush-left final text after the last ●
   assert.deepEqual(claudeAnswerStarts(busy, { limit: busy.length - 3, live: true }), [13]);
   // A turn whose start is above the frame is unknown until paged further.
   assert.deepEqual(claudeAnswerStarts(['tail of an answer', '✻ Worked for 1s · done 1:00'], { live: false }), []);
+});
+
+test('smooth wheel scrolling calibrates ticks for agy, claude and codex and agy latest scrolls down without Esc', async () => {
+  const rule = '─'.repeat(40);
+  const agyLive = `TEST reply\n${rule}\n>\n${rule}\nX:\\projects\\debug+dev · Gemini Neon`;
+  const agyScrolled = `TEST older reply\n       ↓ 15 lines\n${rule}\n>\n${rule}\nX:\\projects\\debug+dev · Gemini Neon`;
+  assert.equal(terminalActions(agyLive, 'agy').latest, null);
+  assert.deepEqual(terminalActions(agyScrolled, 'agy').latest, { line: null, label: '回到最新', lines: 15 });
+
+  const calls = [];
+  await performTerminalAction({
+    action: { kind: 'scroll', direction: 'up', lines: 12 }, harness: 'agy',
+    verify: async () => {}, read: async () => ({ text: agyLive }),
+    wheel: async (dir, ticks) => calls.push(['agy', dir, ticks]),
+    send: async () => assert.fail('must not send ordinary keys'),
+  });
+  await performTerminalAction({
+    action: { kind: 'scroll', direction: 'up', lines: 10 }, harness: 'claude',
+    verify: async () => {}, read: async () => ({ text: `TEST\n${rule}\n❯ \n${rule}\n  status` }),
+    wheel: async (dir, ticks) => calls.push(['claude', dir, ticks]),
+    send: async () => assert.fail('must not send ordinary keys'),
+  });
+  await performTerminalAction({
+    action: { kind: 'scroll', direction: 'down', lines: 6 }, harness: 'codex',
+    verify: async () => {}, read: async () => ({ text: bottom }),
+    wheel: async (dir, ticks) => calls.push(['codex', dir, ticks]),
+    send: async () => assert.fail('must not send ordinary keys'),
+  });
+  assert.deepEqual(calls, [['agy', 'up', 4], ['claude', 'up', 5], ['codex', 'down', 6]]);
+
+  let cleared = false;
+  const latestCalls = [];
+  await performTerminalAction({
+    action: { kind: 'latest' }, harness: 'agy', verify: async () => {}, wait: async () => {},
+    read: async () => ({ text: cleared ? agyLive : agyScrolled }),
+    wheel: async (dir, ticks) => { latestCalls.push([dir, ticks]); cleared = true; },
+    send: async () => assert.fail('agy latest must not send Esc'),
+  });
+  assert.deepEqual(latestCalls, [['down', 9]]);
+});
+
+test('ANSI table detector wraps box-drawing and pipe tables without matching composer rules or blockquotes', () => {
+  assert.equal(isAnsiTableLine('┌───────┬───────┐'), true);
+  assert.equal(isAnsiTableLine('│ Model │ Speed │'), true);
+  assert.equal(isAnsiTableLine('├───────┼───────┤'), true);
+  assert.equal(isAnsiTableLine('└───────┴───────┘'), true);
+  assert.equal(isAnsiTableLine('| Col A | Col B |'), true);
+  assert.equal(isAnsiTableLine('| ----- | ----- |'), true);
+  assert.equal(isAnsiTableLine('─'.repeat(60)), false);
+  assert.equal(isAnsiTableLine('  │ • ① 工具：Skill、MCP、命令'), false);
+  assert.equal(isAnsiTableLine('Regular prose sentence.'), false);
 });

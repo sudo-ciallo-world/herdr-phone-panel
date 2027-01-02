@@ -19,6 +19,12 @@ export function createTerminalPager(config) {
       if (!text) throw new Error('invalid_scroll_direction');
       return pipe.call('pane.send_text', { pane_id: paneId, text });
     },
+    wheel: (paneId, direction, ticks = 1) => {
+      const seq = { up: '\x1b[<64;20;20M', down: '\x1b[<65;20;20M' }[direction];
+      if (!seq) throw new Error('invalid_scroll_direction');
+      const count = Math.max(1, Math.min(40, Math.trunc(Number(ticks) || 1)));
+      return pipe.call('pane.send_text', { pane_id: paneId, text: seq.repeat(count) });
+    },
     edit: (paneId, key) => {
       const text = { home: '\x1b[H', end: '\x1b[F', delete: '\x1b[3~' }[key];
       if (!text) throw new Error('invalid_edit_key');
