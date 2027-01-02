@@ -201,6 +201,13 @@ import { setupCardSwipe } from './card-swipe.js';
   let paneReadPromise = null;
   let paneReadRevision = 0;
   let terminalScroll = null;
+  const smoothScroll = { pending: 0, running: false, activeUntil: 0, operation: null };
+  function resetSmoothScroll() {
+    smoothScroll.pending = 0;
+    smoothScroll.running = false;
+    smoothScroll.activeUntil = 0;
+    smoothScroll.operation = null;
+  }
   let terminalSelection = null;
   const keyboardPreference = 'herdr-panel:keyboard-open';
   let keyboardOpen = false;
@@ -1220,7 +1227,7 @@ import { setupCardSwipe } from './card-swipe.js';
     return shift === 0 ? 'same' : 'moved';
   }
 
-  function applyPaneText(raw, ansi) {
+  function applyPaneText(raw, ansi, { pinnedEdge = null } = {}) {
     if (state.pane.loaded && (selectingOutput || outputHasSelection())) return;
     const wrap = el.termWrap;
     const oldTop = wrap.scrollTop;
@@ -1228,7 +1235,7 @@ import { setupCardSwipe } from './card-swipe.js';
     const touch = raw && ansi !== false && state.pane.source === 'visible'
       ? terminalActions(raw, currentHarness(), { truncated: state.pane.truncated }) : null;
     const terminalScrolledUp = Boolean(touch?.latest || state.pane.scroll?.offset_from_bottom > 0);
-    const stickToBottom = !terminalScrolledUp && state.preferences.follow && (distanceFromBottom < 48 || !state.pane.loaded);
+    const stickToBottom = !pinnedEdge && !terminalScrolledUp && state.preferences.follow && (distanceFromBottom < 48 || !state.pane.loaded);
     state.pane.raw = raw;
     const output = raw;
     if (!raw) {
@@ -1243,7 +1250,13 @@ import { setupCardSwipe } from './card-swipe.js';
       el.term.replaceChildren(fragment);
     }
     state.pane.loaded = true;
-    if (state.pane.anchor) {
+    if (pinnedEdge === 'top') {
+      state.pane.anchor = null;
+      wrap.scrollTop = 0;
+    } else if (pinnedEdge === 'bottom') {
+      state.pane.anchor = null;
+      wrap.scrollTop = wrap.scrollHeight;
+    } else if (state.pane.anchor) {
       const anchor = state.pane.anchor;
       const kept = anchor.keep ? keepReadingRow(anchor.keep) : false;
       if (!kept) {
@@ -1352,6 +1365,7 @@ import { setupCardSwipe } from './card-swipe.js';
   }
 
   async function readPaneFrame({ initial, gen, paneId, revision }) {
+    if (!initial && (smoothScroll.running || Date.now() < smoothScroll.activeUntil)) return;
     const historyRead = state.pane.source !== 'visible' && state.pane.historyRefresh;
     const readSource = state.pane.source === 'visible' || !historyRead ? 'visible' : state.pane.source;
     if (initial) {
@@ -1437,6 +1451,7 @@ import { setupCardSwipe } from './card-swipe.js';
   }
 
   function stopPanePolling() {
+    resetSmoothScroll();
     clearTimeout(paneTimer);
     paneTimer = null;
     paneGeneration += 1;
@@ -1795,6 +1810,53 @@ import { setupCardSwipe } from './card-swipe.js';
     } finally {
       state.pane.answerBusy = false;
       applyComposerState();
+    }
+  }
+
+  function queueSmoothScroll(deltaLines, operation = captureOperation()) {
+    if (!deltaLines || !operationStillCurrent(operation) || !canScrollTerminal() || outputHasSelection()) return;
+    if (writeBlockedReason(operation)) return;
+    const harness = currentHarness();
+    if (!['codex', 'parked-codex', 'claude', 'agy', 'parked-agy'].includes(harness)
+        && !(state.pane.scroll?.max_offset_from_bottom > 0)) return;
+    smoothScroll.operation = operation;
+    smoothScroll.pending = Math.max(-40, Math.min(40, smoothScroll.pending + deltaLines));
+    smoothScroll.activeUntil = Date.now() + 500;
+    if (!smoothScroll.running) drainSmoothScroll();
+  }
+
+  async function drainSmoothScroll() {
+    if (smoothScroll.running) return;
+    smoothScroll.running = true;
+    try {
+      while (smoothScroll.pending !== 0) {
+        const op = smoothScroll.operation;
+        if (!operationStillCurrent(op) || state.writeBusy || state.menuOpen || outputHasSelection()) break;
+        const batch = smoothScroll.pending;
+        smoothScroll.pending = 0;
+        const direction = batch > 0 ? 'up' : 'down';
+        const lines = Math.max(1, Math.min(30, Math.abs(batch)));
+        smoothScroll.activeUntil = Date.now() + 500;
+        const result = await api(`/api/panes/${encodeURIComponent(op.paneId)}/action`, {
+          method: 'POST',
+          body: JSON.stringify({ terminalId: op.terminalId, action: { kind: 'scroll', direction, lines } }),
+        });
+        if (!operationStillCurrent(op)) break;
+        state.pane.lastReadAt = Date.now();
+        if (result.scroll) state.pane.scroll = result.scroll;
+        if (result.frame && typeof result.frame.text === 'string' && result.frame.text !== state.pane.raw) {
+          applyPaneText(result.frame.text, result.frame.ansi !== false, {
+            pinnedEdge: direction === 'up' ? 'top' : 'bottom',
+          });
+          updateTerminalScrollControls();
+        }
+      }
+    } catch {
+      // Quietly yield to normal polling on transient busy/network errors.
+    } finally {
+      smoothScroll.running = false;
+      smoothScroll.pending = 0;
+      smoothScroll.activeUntil = Date.now() + 250;
     }
   }
 
@@ -3045,6 +3107,7 @@ import { setupCardSwipe } from './card-swipe.js';
     }
     terminalScroll = setupTerminalScroll({ element: el.termWrap, capture: captureOperation, current: operationStillCurrent,
       enabled: canScrollTerminal, selected: outputHasSelection, navigate: scrollTerminal,
+      stream: queueSmoothScroll,
       prefetch: direction => state.pane.source !== 'visible' && !state.pane.historyRefresh
         && (direction === 'up' ? !state.pane.history?.complete : state.pane.history?.newer.length > 0 || Boolean(state.pane.history?.forwardCursor)),
       changed: () => { if (state.paneOpen) updateTerminalScrollControls(); } });

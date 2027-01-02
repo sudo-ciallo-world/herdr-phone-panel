@@ -270,25 +270,46 @@ test('smooth wheel scrolling calibrates ticks for agy, claude and codex and agy 
   assert.deepEqual(terminalActions(agyScrolled, 'agy').latest, { line: null, label: '回到最新', lines: 15 });
 
   const calls = [];
-  await performTerminalAction({
-    action: { kind: 'scroll', direction: 'up', lines: 12 }, harness: 'agy',
-    verify: async () => {}, read: async () => ({ text: agyLive }),
+  let agyReadCount = 0;
+  const agyResult = await performTerminalAction({
+    action: { kind: 'scroll', direction: 'up', lines: 12 }, harness: 'agy', wait: async () => {},
+    verify: async () => {}, read: async () => ({ text: agyReadCount++ === 0 ? agyLive : agyScrolled }),
     wheel: async (dir, ticks) => calls.push(['agy', dir, ticks]),
     send: async () => assert.fail('must not send ordinary keys'),
   });
+  assert.equal(agyResult.frame.text, agyScrolled);
   await performTerminalAction({
-    action: { kind: 'scroll', direction: 'up', lines: 10 }, harness: 'claude',
+    action: { kind: 'scroll', direction: 'up', lines: 10 }, harness: 'claude', wait: async () => {},
     verify: async () => {}, read: async () => ({ text: `TEST\n${rule}\n❯ \n${rule}\n  status` }),
     wheel: async (dir, ticks) => calls.push(['claude', dir, ticks]),
     send: async () => assert.fail('must not send ordinary keys'),
   });
   await performTerminalAction({
-    action: { kind: 'scroll', direction: 'down', lines: 6 }, harness: 'codex',
+    action: { kind: 'scroll', direction: 'down', lines: 6 }, harness: 'codex', wait: async () => {},
     verify: async () => {}, read: async () => ({ text: bottom }),
     wheel: async (dir, ticks) => calls.push(['codex', dir, ticks]),
     send: async () => assert.fail('must not send ordinary keys'),
   });
   assert.deepEqual(calls, [['agy', 'up', 4], ['claude', 'up', 5], ['codex', 'down', 6]]);
+
+  // Continuous touchmove streaming emits lines live before touchend and stops iOS bounce.
+  const listeners = new Map(), streamed = [];
+  let prevented = 0;
+  const element = { scrollTop: 0, clientHeight: 400, scrollHeight: 900,
+    addEventListener: (name, handler) => listeners.set(name, handler) };
+  setupTerminalScroll({ element, capture: () => 'p1', current: () => true, enabled: () => true,
+    selected: () => false, navigate: () => assert.fail('stream mode handles touch'),
+    stream: (lines, op) => streamed.push([lines, op]), changed: () => {} });
+  const ev = (x, y) => ({ touches: [{ clientX: x, clientY: y }], target: { closest: () => null },
+    cancelable: true, preventDefault() { prevented += 1; } });
+  listeners.get('touchstart')(ev(50, 100));
+  listeners.get('touchmove')(ev(50, 108)); // 8px -> immediately prevented, no rubber-band
+  listeners.get('touchmove')(ev(50, 130)); // +22px -> total 30px -> emits >= 1 line live
+  listeners.get('touchmove')(ev(50, 166)); // +36px -> emits 2 more lines live BEFORE touchend
+  assert.ok(prevented >= 3, 'prevents iOS rubber-band from the first edge move');
+  assert.ok(streamed.length >= 2, 'streams lines continuously during touchmove');
+  assert.ok(streamed.every(([n, op]) => n > 0 && op === 'p1'));
+  listeners.get('touchcancel')();
 
   let cleared = false;
   const latestCalls = [];

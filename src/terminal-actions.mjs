@@ -54,7 +54,16 @@ export async function performTerminalAction({ action, harness, read, send, page,
           attempted = true;
           await scroll(offset);
         }
-        return { ok: true, action: action.kind, scroll: { ...current, offset_from_bottom: offset } };
+        const nextScroll = { ...current, offset_from_bottom: offset };
+        if (action.kind === 'scroll' && action.lines && read) {
+          const fresh = await read();
+          return {
+            ok: true, action: 'scroll', direction: action.direction, lines: action.lines,
+            scroll: nextScroll,
+            frame: { text: fresh.text ?? '', ansi: true, truncated: Boolean(fresh.truncated) },
+          };
+        }
+        return { ok: true, action: action.kind, scroll: nextScroll };
       }
     }
     if (action.kind === 'scroll') {
@@ -68,10 +77,19 @@ export async function performTerminalAction({ action, harness, read, send, page,
       if (action.lines && wheel) {
         const divisor = harness === 'agy' ? 3 : harness === 'claude' ? 2 : 1;
         const ticks = Math.max(1, Math.min(25, Math.round(action.lines / divisor)));
-        await verify();
         attempted = true;
         await wheel(action.direction, ticks);
-        return { ok: true, action: 'scroll', direction: action.direction, lines: action.lines, transport: 'wheel' };
+        let fresh = viewport;
+        for (let poll = 0; poll < 5; poll += 1) {
+          await wait(18);
+          fresh = await read();
+          if (fresh.text !== viewport.text) break;
+        }
+        return {
+          ok: true, action: 'scroll', direction: action.direction, lines: action.lines,
+          transport: 'wheel',
+          frame: { text: fresh.text ?? '', ansi: true, truncated: Boolean(fresh.truncated) },
+        };
       }
       if (harness === 'agy') {
         if (!wheel) throw fail('terminal_scroll_unavailable');
